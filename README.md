@@ -2,7 +2,8 @@
 
 ## ⬇️ Tải app / Download
 
-- **Mac (Apple Silicon + Intel):** [Daily Knowledge 0.1 for Mac](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.1.0/Daily.Knowledge-0.1.0-mac.zip)
+- **Mac Apple Silicon (M1/M2/M3/M4):** [Daily Knowledge 0.1 for Mac arm64](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.1.0/Daily.Knowledge-0.1.0-arm64-mac.zip)
+- **Mac Intel:** [Daily Knowledge 0.1 for Mac Intel](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.1.0/Daily.Knowledge-0.1.0-mac.zip)
 - **Windows:** [Daily Knowledge 0.1 for Windows](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.1.0/Daily.Knowledge-0.1.0-win.zip)
 - Tất cả bản phát hành / All releases: https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases
 
