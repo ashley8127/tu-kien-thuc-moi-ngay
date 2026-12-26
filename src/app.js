@@ -25,7 +25,11 @@ const ICONS = {
   chip:'<rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10.5" y="10.5" width="3" height="3" rx=".8"/><path d="M9.5 7V4M12 7V4M14.5 7V4M9.5 20v-3M12 20v-3M14.5 20v-3M7 9.5H4M7 12H4M7 14.5H4M20 9.5h-3M20 12h-3M20 14.5h-3"/>',
   quill:'<path d="M20 4c-8 .8-13.5 6-15 14l-1.5 2.5L6 19c8-1.5 13.2-7 14-15z"/><path d="M5.5 18.5C8.5 12.5 13 8 18 6"/>',
   snow:'<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5"/>',
-  heart:'<path d="M12 20.5C6 16 3.5 12.8 3.5 9.6 3.5 6.8 5.6 5 8 5c1.7 0 3.2.9 4 2.3C12.8 5.9 14.3 5 16 5c2.4 0 4.5 1.8 4.5 4.6 0 3.2-2.5 6.4-8.5 10.9z"/><path d="M6.5 12h2.8l1.4-2.8 2 4.8 1.4-2h3.4"/>'
+  heart:'<path d="M12 20.5C6 16 3.5 12.8 3.5 9.6 3.5 6.8 5.6 5 8 5c1.7 0 3.2.9 4 2.3C12.8 5.9 14.3 5 16 5c2.4 0 4.5 1.8 4.5 4.6 0 3.2-2.5 6.4-8.5 10.9z"/><path d="M6.5 12h2.8l1.4-2.8 2 4.8 1.4-2h3.4"/>',
+  notebook:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18M12.5 8h4M12.5 12h4M12.5 16h2.5"/>',
+  volume:'<path d="M4 10v4h3.5L12 18V6L7.5 10H4z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/>',
+  trash:'<path d="M4 7h16M9.5 7V4h5v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>',
+  x:'<path d="m6 6 12 12M18 6 6 18"/>'
 };
 const icon = (n, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.8}" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
 
@@ -44,7 +48,7 @@ const I18N = {
     emptySearch:'Không tìm thấy kiến thức nào khớp. Thử từ khóa khác nhé!',openToday:'Mở kiến thức này',
     toastDone:'Giỏi lắm! Đã ghi nhận kiến thức hôm nay.',toastSaved:'Đã lưu vào Thư viện.',toastUnsaved:'Đã bỏ lưu.',
     toastShuffle:'Đã đổi sang một chủ đề khác.',totalLearned:'kiến thức đã học',currentStreak:'ngày liên tiếp',
-    savedCount:'kiến thức đã lưu',reset:'Xóa toàn bộ tiến độ',resetConfirm:'Xóa hết tiến độ, chuỗi ngày và mục đã lưu?',
+    savedCount:'kiến thức đã lưu',reset:'Xóa toàn bộ tiến độ',resetConfirm:'Xóa hết tiến độ, chuỗi ngày, mục đã lưu và toàn bộ sổ từ vựng?',
     langNote:'Ngôn ngữ giao diện và nội dung',month:m=>`Tháng ${m}`,weekdays:['T2','T3','T4','T5','T6','T7','CN'],
     dateFmt:d=>d.toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}),
     learnedOn:'Đã học',statLabel:'Điểm nhấn',
@@ -74,7 +78,19 @@ const I18N = {
     updateUnavailable:'Cập nhật trong app chỉ dùng được ở bản đã đóng gói (Mac/Windows).',
     downloading:p=>`Đang tải bản cập nhật… ${p}%`,
     installing:'Đang cài bản cập nhật…',restarting:'Đã cài xong — app sẽ tự mở lại…',
-    updateBadge:'Có bản cập nhật mới'},
+    updateBadge:'Có bản cập nhật mới',
+    vocab:'Sổ từ vựng',vocabTitle:'Sổ <span class="hl">từ vựng</span>',
+    vocabSub:'Từ tiếng Anh bạn đã lưu khi đọc. Nhấp đúp một từ bất cứ đâu trong app để tra từ điển.',
+    vocabSearch:'Tìm trong sổ từ vựng...',vocabCount:n=>`${n} từ đã lưu`,
+    vocabEmpty:'Sổ từ vựng đang trống. Nhấp đúp một từ tiếng Anh trong bài đọc để tra nghĩa rồi lưu lại nhé!',
+    vocabEmptySearch:'Không tìm thấy từ nào khớp. Thử từ khóa khác nhé!',
+    listen:'Nghe',saveWord:'Lưu vào sổ từ vựng',savedWord:'Đã có trong sổ từ vựng',
+    toastWordSaved:'Đã lưu vào sổ từ vựng.',toastWordExists:'Từ này đã có trong sổ từ vựng rồi.',
+    toastWordRemoved:'Đã xóa khỏi sổ từ vựng.',
+    dictNotFound:w=>`Chưa tìm thấy “${w}” trong từ điển.`,
+    dictNotFoundHint:'Từ điển hiện chỉ tra từ tiếng Anh — thử nhấp đúp một từ tiếng Anh khác nhé!',
+    dictBaseForm:'dạng gốc',dictContext:'Câu chứa từ',dictClose:'Đóng',
+    vocabFrom:'Từ bài',vocabSavedOn:'Đã lưu',vocabDelete:'Xóa',vocabOpenSource:'Mở bài gốc'},
   en:{brand:'Daily',brandSub:'knowledge',home:'Home',library:'Library',learned:'Learned',profile:'Profile',
     title:'What will you <span class="hl">learn today?</span>',sub:'One new piece of knowledge a day — light, steady, memorable.',
     search:'Search knowledge...',today:"TODAY'S KNOWLEDGE",read:'min read',easy:'Easy level',save:'Save to Library',saved:'Saved',
@@ -89,7 +105,7 @@ const I18N = {
     emptySearch:'No matching knowledge found. Try another keyword!',openToday:'Open this piece',
     toastDone:'Well done! Today’s knowledge recorded.',toastSaved:'Saved to Library.',toastUnsaved:'Removed from saved.',
     toastShuffle:'Shuffled to a different topic.',totalLearned:'pieces learned',currentStreak:'day streak',
-    savedCount:'pieces saved',reset:'Reset all progress',resetConfirm:'Delete all progress, streak and saved items?',
+    savedCount:'pieces saved',reset:'Reset all progress',resetConfirm:'Delete all progress, streak, saved items and your whole vocabulary notebook?',
     langNote:'Interface and content language',month:m=>['January','February','March','April','May','June','July','August','September','October','November','December'][m-1],
     weekdays:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
     dateFmt:d=>d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),
@@ -120,7 +136,19 @@ const I18N = {
     updateUnavailable:'In-app updates work in the packaged Mac/Windows app.',
     downloading:p=>`Downloading the update… ${p}%`,
     installing:'Installing the update…',restarting:'Installed — the app will reopen…',
-    updateBadge:'Update available'}
+    updateBadge:'Update available',
+    vocab:'Vocabulary',vocabTitle:'Vocabulary <span class="hl">notebook</span>',
+    vocabSub:'English words you saved while reading. Double-click any word in the app to look it up.',
+    vocabSearch:'Search your vocabulary...',vocabCount:n=>`${n} word${n===1?'':'s'} saved`,
+    vocabEmpty:'Your vocabulary notebook is empty. Double-click an English word while reading to see its meaning and save it!',
+    vocabEmptySearch:'No matching words found. Try another keyword!',
+    listen:'Listen',saveWord:'Save to vocabulary',savedWord:'In your vocabulary',
+    toastWordSaved:'Saved to your vocabulary notebook.',toastWordExists:'That word is already in your vocabulary notebook.',
+    toastWordRemoved:'Removed from your vocabulary notebook.',
+    dictNotFound:w=>`“${w}” is not in the dictionary yet.`,
+    dictNotFoundHint:'The dictionary covers English words — try double-clicking another English word!',
+    dictBaseForm:'base form',dictContext:'In context',dictClose:'Close',
+    vocabFrom:'From',vocabSavedOn:'Saved',vocabDelete:'Delete',vocabOpenSource:'Open the source piece'}
 };
 
 const store = {
@@ -137,6 +165,9 @@ for (const k in learned) if (!Array.isArray(learned[k])) learned[k] = [learned[k
 const learnedDates = () => new Set(Object.values(learned).flat());
 const learnedCount = () => Object.keys(learned).length;
 let saved = store.get('saved', []);       // [id]
+let vocab = store.get('vocab', []);       // vocabulary notebook entries (0.3, src/vocab.js)
+if (!Array.isArray(vocab)) vocab = [];
+let vocabQuery = '';
 let overrides = store.get('overrides', {}); // dateKey -> id
 let frozen = store.get('frozen', []);      // [dateKey] freeze-bridged days (0.2.1)
 // Dev screenshot seed (window.dkDev only exists unpackaged, set by
@@ -155,6 +186,31 @@ if (window.dkDev && window.dkDev.seed === 'streak' && !store.get('devSeeded', fa
 }
 if (window.dkDev && (window.dkDev.lang === 'vi' || window.dkDev.lang === 'en')){
   lang = window.dkDev.lang; store.set('lang', lang);
+}
+// Dev screenshot seeds (0.3): deterministic vocabulary notebook /
+// dictionary popup on the ultramarine piece (id 9). Overwrites the
+// notebook so screenshots are reproducible; never packaged.
+if (window.dkDev && (window.dkDev.seed === 'vocab' || window.dkDev.seed === 'dict')){
+  const src = KNOWLEDGE[9];
+  const mk = (surface, context, daysAgo) => {
+    const r = DKVocab.lookup(DICT_EN_VI, surface);
+    const d = new Date(); d.setDate(d.getDate() - daysAgo);
+    return { lemma: r.lemma, word: r.word, ipa: r.ipa, pos: r.pos,
+      vi: r.vi, en: r.en, context, sourceId: src.id,
+      sourceTitle: { vi: src.title.vi, en: src.title.en },
+      savedAt: d.toISOString() };
+  };
+  vocab = [
+    mk('painters', 'Painters reserved it for the most important details, such as the Virgin Mary’s robe.', 0),
+    mk('precious', 'Ultramarine was more precious than gold.', 1),
+    mk('pigment', 'In the Renaissance, ultramarine pigment made from Afghan lapis lazuli cost more than gold.', 2),
+    mk('knowledge', 'One new piece of knowledge a day.', 4),
+  ];
+  if (window.dkDev.seed === 'vocab'){
+    vocab.unshift(mk('ultramarine',
+      'In the Renaissance, ultramarine pigment made from Afghan lapis lazuli cost more than gold.', 0));
+  }
+  store.set('vocab', vocab);
 }
 // Quiz state is in-memory only, keyed by item id: [{selected, checked, correct} x3].
 // A pass therefore only counts in the session/day it was earned: marking an item
@@ -196,7 +252,7 @@ function deepMinutes(id){
   return Math.min(4, Math.max(2, Math.round(words / 130)));
 }
 function openDeep(id, from, toQuiz){
-  deepReturn = { view: ['home','library','learned'].includes(from) ? from : 'home',
+  deepReturn = { view: ['home','library','learned','vocab'].includes(from) ? from : 'home',
                  scroll: $('.main') ? $('.main').scrollTop : 0 };
   currentId = id; view = 'deep'; render();
   const main = $('.main'), quiz = toQuiz && $('#quizSection');
@@ -263,7 +319,7 @@ function illustration(k){
 }
 
 /* ---- Update UI state (Profile section + nav badge) ---- */
-const APP_VERSION = '0.2.1'; // fallback when no bridge (browser/dev)
+const APP_VERSION = '0.3.0'; // fallback when no bridge (browser/dev)
 const displayVer = v => String(v || '').replace(/^(\d+\.\d+)\.\d+.*$/, '$1');
 let updateState = null;   // {currentVersion, packaged, lastCheck, installing}
 let updateProgress = null; // {stage, percent, message}
@@ -277,7 +333,7 @@ function devUpdateState(){
     platform: 'darwin', arch: 'arm64', installing: false };
   if (window.dkDev.update === 'available') return { ...base, lastCheck: {
     status: 'update-available', currentVersion: APP_VERSION,
-    latestVersion: '0.3.0', asset: { name: 'Daily Knowledge-0.3.0-arm64-mac.zip', size: 118000000 },
+    latestVersion: '0.4.0', asset: { name: 'Daily Knowledge-0.4.0-arm64-mac.zip', size: 118000000 },
     delta: { size: 2400000, manifestSize: 180000 } } };
   return { ...base, lastCheck: { status: 'up-to-date',
     currentVersion: APP_VERSION, latestVersion: APP_VERSION, asset: null, delta: null } };
@@ -366,12 +422,12 @@ function renderChrome(){
   $('#searchInput').placeholder = L.search;
   $('#langEn').classList.toggle('on', lang === 'en');
   $('#langVi').classList.toggle('on', lang === 'vi');
-  const navItems = [['home','home',L.home],['library','library',L.library],['learned','checkCircle',L.learned],['profile','user',L.profile]];
+  const navItems = [['home','home',L.home],['library','library',L.library],['learned','checkCircle',L.learned],['vocab','notebook',L.vocab],['profile','user',L.profile]];
   $('#nav').innerHTML = navItems.map(([v,ic,label]) =>
     `<button data-view="${v}" class="${view===v || (view==='deep' && deepReturn.view===v)?'active':''}">${icon(ic)}${label}${v==='profile' && updateAvailable() ? `<span class="nav-badge" title="${L.updateBadge}"></span>` : ''}</button>`).join('');
-  document.querySelectorAll('#nav button').forEach(b => b.onclick = () => { view = b.dataset.view; render(); });
+  document.querySelectorAll('#nav button').forEach(b => b.onclick = () => { view = b.dataset.view; closeDictPop(); render(); });
   $('#dateLine').textContent = L.dateFmt(new Date());
-  const heads = { home:[L.title,L.sub], library:[L.libraryTitle,L.librarySub], learned:[L.learnedTitle,L.learnedSub], profile:[L.profileTitle,L.profileSub],
+  const heads = { home:[L.title,L.sub], library:[L.libraryTitle,L.librarySub], learned:[L.learnedTitle,L.learnedSub], vocab:[L.vocabTitle,L.vocabSub], profile:[L.profileTitle,L.profileSub],
     deep:[`${L.readDeeper} <span class="hl">· ~${deepMinutes(currentId)} ${lang==='vi'?'phút':'min'}</span>`, item().title[lang]] };
   $('#pageTitle').innerHTML = heads[view][0]; $('#pageSub').textContent = heads[view][1];
 }
@@ -436,10 +492,18 @@ function cardHTML(k){
     <div class="kfoot"><span>${L.deepMinutes(deepMinutes(k.id))}</span>${learned[k.id]?`<span style="color:var(--green);font-weight:700">✓ ${L.learnedOn}</span>`:''}
     <span class="sp"><button class="deep-link" data-deep="${k.id}">${L.readDeeper} ›</button><button class="icon-btn ${saved.includes(k.id)?'on':''}" data-save="${k.id}" title="${saved.includes(k.id)?L.saved:L.save}">${icon('bookmark')}</button></span></div></article>`;
 }
+let cardClickTimer = null;
 function bindCards(){
   document.querySelectorAll('[data-open]').forEach(c => c.onclick = e => {
     if (e.target.closest('[data-save],[data-deep]')) return;
-    currentId = +c.dataset.open; view = 'home'; render(); $('.main').scrollTop = 0;
+    const open = () => { currentId = +c.dataset.open; view = 'home'; render(); $('.main').scrollTop = 0; };
+    // Clicking card text waits a beat so a double-click can look
+    // the word up instead of navigating away on the first click
+    // (0.3 dictionary); clicks elsewhere on the card stay instant.
+    if (e.target.closest('h4,p')){
+      clearTimeout(cardClickTimer);
+      cardClickTimer = setTimeout(open, 230);
+    } else open();
   });
   document.querySelectorAll('[data-save]').forEach(b => b.onclick = e => { e.stopPropagation(); toggleSave(+b.dataset.save); });
   document.querySelectorAll('[data-deep]').forEach(b => b.onclick = e => { e.stopPropagation(); openDeep(+b.dataset.deep, view); });
@@ -521,8 +585,13 @@ function renderView(){
     $('#deepBack').onclick = () => { view = deepReturn.view; render(); $('.main').scrollTop = deepReturn.scroll; };
     $('#deepDoneBtn').onclick = () => toggleLearned(currentId);
     $('#deepSaveBtn').onclick = () => toggleSave(currentId);
-    document.querySelectorAll('[data-quiz-opt]').forEach(b => b.onclick = () =>
-      selectQuizOption(currentId, +b.dataset.quizQ, +b.dataset.quizOpt));
+    document.querySelectorAll('[data-quiz-opt]').forEach(b => b.onclick = e => {
+      // Second click of a double-click is a dictionary lookup,
+      // not another selection (and skipping the re-render keeps
+      // the word selection alive for the dblclick handler).
+      if (e.detail >= 2) return;
+      selectQuizOption(currentId, +b.dataset.quizQ, +b.dataset.quizOpt);
+    });
     document.querySelectorAll('[data-quiz-check]').forEach(b => b.onclick = () =>
       checkQuizAnswer(currentId, +b.dataset.quizCheck));
   } else if (view === 'home'){
@@ -554,6 +623,61 @@ function renderView(){
     const list = KNOWLEDGE.filter(k => learned[k.id] && matches(k));
     el.innerHTML = list.length ? `<div class="grid">${list.map(cardHTML).join('')}</div>` : `<div class="empty">${query ? L.emptySearch : L.emptyLearned}</div>`;
     bindCards();
+  } else if (view === 'vocab'){
+    const list = DKVocab.searchEntries(vocab, vocabQuery);
+    const fmtDate = iso => {
+      const d = new Date(iso);
+      return isNaN(d) ? '' : d.toLocaleDateString(lang==='vi'?'vi-VN':'en-GB',
+        { day:'2-digit', month:'2-digit', year:'numeric' });
+    };
+    const entryHTML = e => {
+      const pos = DKVocab.posLabel(e.pos, lang);
+      const srcTitle = e.sourceTitle && (e.sourceTitle[lang] || e.sourceTitle.en || e.sourceTitle.vi);
+      const hasSource = e.sourceId != null && KNOWLEDGE[e.sourceId];
+      return `<article class="vocab-card" data-vocab-lemma="${esc(e.lemma)}" ${hasSource?`data-vocab-source="${e.sourceId}"`:''}>
+        <div class="vocab-main">
+          <div class="vocab-head"><strong>${esc(e.lemma)}</strong>
+            ${e.word && e.word !== e.lemma ? `<span class="vocab-surface">${esc(e.word)} → ${esc(e.lemma)}</span>` : ''}
+            ${e.ipa ? `<span class="vocab-ipa">${esc(e.ipa)}</span>` : ''}
+            ${pos ? `<span class="vocab-pos">${pos}</span>` : ''}</div>
+          <p class="vocab-vi">${esc(e.vi)}</p>
+          ${e.en ? `<p class="vocab-en">${esc(e.en)}</p>` : ''}
+          ${e.context ? `<p class="vocab-context">“${esc(e.context)}”</p>` : ''}
+          <div class="vocab-meta">
+            ${srcTitle ? (hasSource
+              ? `<span>${L.vocabFrom}: <button class="vocab-source" data-vocab-open="${e.sourceId}" title="${L.vocabOpenSource}">${esc(srcTitle)}</button></span>`
+              : `<span>${L.vocabFrom}: ${esc(srcTitle)}</span>`) : ''}
+            ${e.savedAt ? `<span>${L.vocabSavedOn} ${fmtDate(e.savedAt)}</span>` : ''}
+          </div>
+        </div>
+        <div class="vocab-actions">
+          <button class="icon-btn" data-vocab-listen="${esc(e.lemma)}" title="${L.listen}">${icon('volume')}</button>
+          <button class="icon-btn vocab-del" data-vocab-delete="${esc(e.lemma)}" title="${L.vocabDelete}">${icon('trash')}</button>
+        </div></article>`;
+    };
+    el.innerHTML = `<div class="vocab-toolbar">
+        <span class="vocab-count">${L.vocabCount(vocab.length)}</span>
+        <label class="search vocab-search"><span>${icon('search')}</span>
+          <input id="vocabSearchInput" type="search" placeholder="${L.vocabSearch}" value="${esc(vocabQuery)}"></label>
+      </div>
+      ${list.length ? `<div class="vocab-list">${list.map(entryHTML).join('')}</div>`
+        : `<div class="empty">${vocabQuery ? L.vocabEmptySearch : L.vocabEmpty}</div>`}`;
+    const inp = $('#vocabSearchInput');
+    inp.addEventListener('input', () => {
+      vocabQuery = inp.value;
+      render();
+      const next = $('#vocabSearchInput');
+      next.focus(); next.setSelectionRange(next.value.length, next.value.length);
+    });
+    document.querySelectorAll('[data-vocab-listen]').forEach(b =>
+      b.onclick = () => speakWord(b.dataset.vocabListen));
+    document.querySelectorAll('[data-vocab-delete]').forEach(b =>
+      b.onclick = () => {
+        vocab = DKVocab.removeEntry(vocab, b.dataset.vocabDelete);
+        store.set('vocab', vocab); toast(L.toastWordRemoved); render();
+      });
+    document.querySelectorAll('[data-vocab-open]').forEach(b =>
+      b.onclick = () => openDeep(+b.dataset.vocabOpen, 'vocab'));
   } else {
     const info = streakInfo(), now = new Date();
     if (!calCursor) calCursor = { y: now.getFullYear(), m: now.getMonth() };
@@ -611,31 +735,184 @@ function renderView(){
     $('#resetBtn').onclick = () => {
       if (!confirm(L.resetConfirm)) return;
       learned = {}; saved = []; overrides = {}; quizState = {}; frozen = [];
+      vocab = []; vocabQuery = '';
       store.set('learned', learned); store.set('saved', saved);
       store.set('overrides', overrides); store.set('frozen', frozen);
+      store.set('vocab', vocab);
       currentId = dailyItem().id; render();
     };
   }
 }
+/* ---- Dictionary popup + vocabulary save (0.3, Issue 7) ----
+   Double-click an English word anywhere in the reading surfaces
+   (home card, deep-read article, quiz, library/learned cards,
+   vocabulary notebook) to look it up offline in DICT_EN_VI
+   (src/dict.js) via DKVocab (src/vocab.js). */
+let dictPopState = null; // {result, context, sourceId, sourceTitle, x, y}
+function speakWord(word){
+  try {
+    if (!('speechSynthesis' in window) || !word) return;
+    const u = new SpeechSynthesisUtterance(word);
+    u.lang = 'en-US'; u.rate = 0.95;
+    const voices = speechSynthesis.getVoices();
+    const voice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-us'))
+      || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+    if (voice) u.voice = voice;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (err) { /* no speech voice available — stay silent */ }
+}
+function closeDictPop(){
+  dictPopState = null;
+  const pop = $('#dictPop');
+  if (pop) pop.hidden = true;
+}
+function renderDictPop(){
+  const pop = $('#dictPop'), L = t(), s = dictPopState;
+  if (!pop || !s) return;
+  const r = s.result;
+  if (!r.found){
+    pop.innerHTML = `<div class="dict-head"><strong>${esc(r.word)}</strong>
+        <button class="icon-btn dict-close" id="dictCloseBtn" title="${L.dictClose}">${icon('x')}</button></div>
+      <p class="dict-notfound">${esc(L.dictNotFound(r.word))}</p>
+      <p class="dict-hint">${L.dictNotFoundHint}</p>`;
+  } else {
+    const pos = DKVocab.posLabel(r.pos, lang);
+    const already = DKVocab.hasEntry(vocab, r.lemma);
+    pop.innerHTML = `<div class="dict-head"><strong>${esc(r.word)}</strong>
+        ${r.lemma !== r.word ? `<span class="dict-base">→ ${esc(r.lemma)} · ${L.dictBaseForm}</span>` : ''}
+        <button class="icon-btn dict-close" id="dictCloseBtn" title="${L.dictClose}">${icon('x')}</button></div>
+      <div class="dict-meta">${r.ipa ? `<span class="dict-ipa">${esc(r.ipa)}</span>` : ''}
+        ${pos ? `<span class="vocab-pos">${pos}</span>` : ''}</div>
+      <p class="dict-vi">${esc(r.vi)}</p>
+      ${r.en ? `<p class="dict-en">${esc(r.en)}</p>` : ''}
+      ${s.context ? `<div class="dict-context"><span>${L.dictContext}</span><p>“${esc(s.context)}”</p></div>` : ''}
+      <div class="dict-actions">
+        <button class="btn btn-ghost dict-btn" id="dictListenBtn">${icon('volume')}${L.listen}</button>
+        <button class="btn ${already?'btn-ghost dict-saved':'btn-primary'} dict-btn" id="dictSaveBtn">${icon(already?'check':'notebook')}${already?L.savedWord:L.saveWord}</button>
+      </div>`;
+    $('#dictListenBtn').onclick = () => speakWord(r.lemma);
+    $('#dictSaveBtn').onclick = () => {
+      const res = DKVocab.addEntry(vocab, {
+        lemma: r.lemma, word: r.word, ipa: r.ipa, pos: r.pos,
+        vi: r.vi, en: r.en, context: s.context,
+        sourceId: s.sourceId, sourceTitle: s.sourceTitle,
+        savedAt: new Date().toISOString(),
+      });
+      vocab = res.list; store.set('vocab', vocab);
+      toast(res.added ? L.toastWordSaved : L.toastWordExists);
+      renderDictPop(); // button flips to the already-saved state
+      if (view === 'vocab') render();
+    };
+  }
+  $('#dictCloseBtn').onclick = closeDictPop;
+  pop.hidden = false;
+  // Position near the click, clamped inside the viewport (flip
+  // above the click when there is no room below).
+  const w = pop.offsetWidth, h = pop.offsetHeight, pad = 12;
+  let left = Math.min(Math.max(pad, s.x - 24), window.innerWidth - w - pad);
+  let top = s.y + 16;
+  if (top + h > window.innerHeight - pad) top = s.y - h - 16;
+  top = Math.min(Math.max(pad, top), window.innerHeight - h - pad);
+  pop.style.left = left + 'px'; pop.style.top = top + 'px';
+}
+function openDictPop(result, context, source, x, y){
+  dictPopState = { result, context: context || '',
+    sourceId: source ? source.id : null,
+    sourceTitle: source ? source.title : null, x, y };
+  renderDictPop();
+}
+function contextSentence(sel, target, surface){
+  let text = '';
+  const node = sel && sel.anchorNode;
+  if (node && node.nodeType === 3) text = node.textContent || '';
+  if (text.trim().length <= surface.length + 2){
+    const block = target.closest('p,h2,h3,h4,li,.extra,.quiz-feedback,.quiz-option,.vocab-context,.vocab-vi,.vocab-en,.deep-remember,.stat-badge,.deep-stat');
+    if (block) text = block.textContent || '';
+  }
+  text = text.replace(/\s+/g, ' ').trim();
+  if (!text) return '';
+  const sentences = text.match(/[^.!?…]+(?:[.!?…]+["”'’)]?|$)/g) || [text];
+  const hit = sentences.map(x => x.trim())
+    .find(x => x.toLowerCase().includes(surface.toLowerCase()));
+  let out = hit || text;
+  if (out.length > 280) out = out.slice(0, 277).trimEnd() + '…';
+  return out;
+}
+function sourceForEvent(target){
+  const card = target.closest('[data-open]');
+  if (card && KNOWLEDGE[+card.dataset.open]){
+    const k = KNOWLEDGE[+card.dataset.open];
+    return { id: k.id, title: { vi: k.title.vi, en: k.title.en } };
+  }
+  const vc = target.closest('[data-vocab-source]');
+  if (vc && KNOWLEDGE[+vc.dataset.vocabSource]){
+    const k = KNOWLEDGE[+vc.dataset.vocabSource];
+    return { id: k.id, title: { vi: k.title.vi, en: k.title.en } };
+  }
+  if (view === 'home' || view === 'deep'){
+    const k = item();
+    return { id: k.id, title: { vi: k.title.vi, en: k.title.en } };
+  }
+  return { id: null, title: null };
+}
+document.addEventListener('dblclick', e => {
+  const target = e.target;
+  if (!target.closest) return;
+  if (target.closest('#dictPop,.sidebar,.topbar,.rightbar,input,textarea,select')) return;
+  // Interactive elements keep their own behaviour; quiz option
+  // text is the one exception (lookup, guarded in its click).
+  if (!target.closest('.quiz-option') && target.closest('button,a')) return;
+  const sel = window.getSelection();
+  const raw = sel ? sel.toString() : '';
+  const word = DKVocab.normalise(raw);
+  if (!word) return; // numbers/punctuation/empty: no popup
+  clearTimeout(cardClickTimer);
+  const dict = (typeof DICT_EN_VI !== 'undefined') ? DICT_EN_VI : {};
+  const result = DKVocab.lookup(dict, raw);
+  openDictPop(result, contextSentence(sel, target, result.word || word),
+    sourceForEvent(target), e.clientX, e.clientY);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeDictPop();
+});
+document.addEventListener('mousedown', e => {
+  if (dictPopState && !e.target.closest('#dictPop')) closeDictPop();
+});
+$('.main').addEventListener('scroll', () => { if (dictPopState) closeDictPop(); });
+$('#rightbar').addEventListener('scroll', () => { if (dictPopState) closeDictPop(); });
+
 function render(){
   const main = $('.main'), scroll = main ? main.scrollTop : 0;
   renderChrome(); renderView(); renderRight();
   if (main) main.scrollTop = scroll; // keep place on lang toggle / save / learned re-renders
 }
 
-$('#langEn').onclick = () => { lang = 'en'; store.set('lang', lang); render(); };
-$('#langVi').onclick = () => { lang = 'vi'; store.set('lang', lang); render(); };
+$('#langEn').onclick = () => { lang = 'en'; store.set('lang', lang); render(); if (dictPopState) renderDictPop(); };
+$('#langVi').onclick = () => { lang = 'vi'; store.set('lang', lang); render(); if (dictPopState) renderDictPop(); };
 $('#searchInput').addEventListener('input', e => {
   query = e.target.value.trim();
   if (query && view !== 'library' && view !== 'learned'){ view = 'library'; }
   render();
   const inp = $('#searchInput'); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
 });
-if (window.dkDev && ['home','library','learned','profile'].includes(window.dkDev.view)){
+if (window.dkDev && ['home','library','learned','vocab','profile'].includes(window.dkDev.view)){
   view = window.dkDev.view;
+}
+if (window.dkDev && window.dkDev.seed === 'dict'){
+  currentId = 9; view = 'deep'; deepReturn = { view: 'home', scroll: 0 };
 }
 initUpdater();
 render();
+if (window.dkDev && window.dkDev.seed === 'dict'){
+  // Screenshot: popup for "painters" (lemma painter) over the
+  // ultramarine deep-read, context sentence in the UI language.
+  const k = KNOWLEDGE[9];
+  openDictPop(DKVocab.lookup(DICT_EN_VI, lang === 'vi' ? 'ultramarine' : 'painters'),
+    lang === 'vi'
+      ? 'Thời Phục Hưng, màu xanh ultramarine làm từ đá lapis lazuli nhập từ Afghanistan, đắt hơn cả vàng.'
+      : 'Painters reserved it for the most important details, such as the Virgin Mary’s robe.',
+    { id: k.id, title: { vi: k.title.vi, en: k.title.en } }, 560, 330);
+}
 if (window.dkDev && window.dkDev.scroll){
   const target = document.querySelector(window.dkDev.scroll);
   if (target) target.scrollIntoView({ block: 'start' });

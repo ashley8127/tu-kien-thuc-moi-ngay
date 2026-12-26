@@ -43,5 +43,5 @@
     "test": "node --test test/*.test.js",
     "build:release": "node tools/build-release.js"
   },
-  "version": "0.2.1"
+  "version": "0.3.0"
 }
