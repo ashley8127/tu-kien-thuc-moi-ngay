@@ -24,6 +24,7 @@ const ICONS = {
   people:'<circle cx="9" cy="8.5" r="3.5"/><path d="M3 20c.8-3.4 3.2-5 6-5s5.2 1.6 6 5"/><circle cx="17.2" cy="9.5" r="2.8"/><path d="M16.6 15.2c2.3.3 3.9 1.8 4.5 4.3"/>',
   chip:'<rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10.5" y="10.5" width="3" height="3" rx=".8"/><path d="M9.5 7V4M12 7V4M14.5 7V4M9.5 20v-3M12 20v-3M14.5 20v-3M7 9.5H4M7 12H4M7 14.5H4M20 9.5h-3M20 12h-3M20 14.5h-3"/>',
   quill:'<path d="M20 4c-8 .8-13.5 6-15 14l-1.5 2.5L6 19c8-1.5 13.2-7 14-15z"/><path d="M5.5 18.5C8.5 12.5 13 8 18 6"/>',
+  snow:'<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5"/>',
   heart:'<path d="M12 20.5C6 16 3.5 12.8 3.5 9.6 3.5 6.8 5.6 5 8 5c1.7 0 3.2.9 4 2.3C12.8 5.9 14.3 5 16 5c2.4 0 4.5 1.8 4.5 4.6 0 3.2-2.5 6.4-8.5 10.9z"/><path d="M6.5 12h2.8l1.4-2.8 2 4.8 1.4-2h3.4"/>'
 };
 const icon = (n, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.8}" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
@@ -55,7 +56,25 @@ const I18N = {
     quizGate:'Trả lời đúng cả 3 câu để đánh dấu đã học',
     quizPassed:'Đã trả lời đúng cả 3 câu — đánh dấu đã học thôi!',
     quizReview:'Đã học hôm nay rồi — ôn lại quiz bất cứ lúc nào nhé.',
-    quizUnavailable:'Quiz chưa sẵn sàng cho kiến thức này.'},
+    quizUnavailable:'Quiz chưa sẵn sàng cho kiến thức này.',
+    longestStreak:'kỷ lục chuỗi dài nhất',longestShort:n=>`Kỷ lục: ${n} ngày`,
+    calendar:'Lịch học',freezeTitle:'Đóng băng chuỗi',
+    freezeAvailable:'Còn 1 lượt đóng băng tháng này',
+    freezeUsed:'Đã dùng lượt đóng băng tháng này',
+    freezeNote:'Mỗi tháng có 1 lượt: lỡ đúng 1 ngày giữa hai ngày đã học thì lượt đóng băng tự giữ chuỗi cho ngày lỡ đó (tính theo tháng của ngày lỡ). Lỡ 2 ngày liên tiếp thì chuỗi vẫn đứt. Sang tháng mới lượt được cấp lại, không cộng dồn.',
+    frozenDay:'Ngày đóng băng',learnedDay:'Ngày đã học',todayLabel:'Hôm nay',
+    prevMonth:'Tháng trước',nextMonth:'Tháng sau',
+    updateTitle:'Cập nhật ứng dụng',versionLabel:'Phiên bản',
+    checkUpdate:'Kiểm tra cập nhật',checking:'Đang kiểm tra cập nhật…',
+    upToDate:'Bạn đang dùng phiên bản mới nhất.',
+    updateAvailable:v=>`Đã có phiên bản ${v} mới!`,
+    updateSize:mb=>`Tải về khoảng ${mb} MB. Tiến độ học của bạn được giữ nguyên.`,
+    updateNow:'Cập nhật ngay',retry:'Thử lại',
+    updateError:'Chưa kiểm tra/cập nhật được. Kiểm tra mạng rồi thử lại nhé!',
+    updateUnavailable:'Cập nhật trong app chỉ dùng được ở bản đã đóng gói (Mac/Windows).',
+    downloading:p=>`Đang tải bản cập nhật… ${p}%`,
+    installing:'Đang cài bản cập nhật…',restarting:'Đã cài xong — app sẽ tự mở lại…',
+    updateBadge:'Có bản cập nhật mới'},
   en:{brand:'Daily',brandSub:'knowledge',home:'Home',library:'Library',learned:'Learned',profile:'Profile',
     title:'What will you <span class="hl">learn today?</span>',sub:'One new piece of knowledge a day — light, steady, memorable.',
     search:'Search knowledge...',today:"TODAY'S KNOWLEDGE",read:'min read',easy:'Easy level',save:'Save to Library',saved:'Saved',
@@ -83,7 +102,25 @@ const I18N = {
     quizGate:'Answer all 3 questions correctly to mark as learned',
     quizPassed:'All 3 correct — go ahead and mark it as learned!',
     quizReview:'Already learned today — revisit the quiz any time.',
-    quizUnavailable:'The quiz is not available for this piece yet.'}
+    quizUnavailable:'The quiz is not available for this piece yet.',
+    longestStreak:'longest streak',longestShort:n=>`Longest: ${n} day${n===1?'':'s'}`,
+    calendar:'Learning calendar',freezeTitle:'Streak freeze',
+    freezeAvailable:'1 streak freeze available this month',
+    freezeUsed:'Streak freeze used this month',
+    freezeNote:'One freeze per month: miss exactly one day between two learned days and the freeze automatically bridges that missed day (it counts against the missed day\'s month). Missing two days in a row still breaks the streak. A new freeze arrives each month and never stacks.',
+    frozenDay:'Frozen day',learnedDay:'Learned day',todayLabel:'Today',
+    prevMonth:'Previous month',nextMonth:'Next month',
+    updateTitle:'App update',versionLabel:'Version',
+    checkUpdate:'Check for updates',checking:'Checking for updates…',
+    upToDate:'You are on the latest version.',
+    updateAvailable:v=>`Version ${v} is available!`,
+    updateSize:mb=>`About ${mb} MB to download. Your learning progress is kept.`,
+    updateNow:'Update now',retry:'Try again',
+    updateError:'Could not check for / install the update. Check your connection and try again!',
+    updateUnavailable:'In-app updates work in the packaged Mac/Windows app.',
+    downloading:p=>`Downloading the update… ${p}%`,
+    installing:'Installing the update…',restarting:'Installed — the app will reopen…',
+    updateBadge:'Update available'}
 };
 
 const store = {
@@ -101,10 +138,29 @@ const learnedDates = () => new Set(Object.values(learned).flat());
 const learnedCount = () => Object.keys(learned).length;
 let saved = store.get('saved', []);       // [id]
 let overrides = store.get('overrides', {}); // dateKey -> id
+let frozen = store.get('frozen', []);      // [dateKey] freeze-bridged days (0.2.1)
+// Dev screenshot seed (window.dkDev only exists unpackaged, set by
+// main from env): deterministic learned/frozen history around today.
+if (window.dkDev && window.dkDev.seed === 'streak' && !store.get('devSeeded', false)){
+  const dk = n => { const d = new Date(); d.setDate(d.getDate()+n);
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+  learned = {}; let sid = 0;
+  // Older 9-day run (the record), then a current run with one
+  // freeze-bridged miss two days ago, learned today.
+  for (let n = -40; n <= -32; n++) learned[sid++] = [dk(n)];
+  for (const n of [-6,-5,-4,-3,-1,0]) learned[sid++] = [dk(n)];
+  frozen = [dk(-2)];
+  store.set('learned', learned); store.set('frozen', frozen);
+  store.set('devSeeded', true);
+}
+if (window.dkDev && (window.dkDev.lang === 'vi' || window.dkDev.lang === 'en')){
+  lang = window.dkDev.lang; store.set('lang', lang);
+}
 // Quiz state is in-memory only, keyed by item id: [{selected, checked, correct} x3].
 // A pass therefore only counts in the session/day it was earned: marking an item
 // learned on a later day (or after un-marking) always requires the quiz again.
 let quizState = {};
+let calCursor = null; // {y, m} month shown in Profile calendar; null = current
 
 const t = () => I18N[lang];
 const dateKey = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -117,13 +173,16 @@ function dailyItem(){
 let currentId = dailyItem().id;
 const item = () => KNOWLEDGE[currentId];
 
-function streakDays(){
-  const days = learnedDates();
-  let n = 0; const d = new Date();
-  if (!days.has(dateKey(d))) d.setDate(d.getDate()-1);
-  while (days.has(dateKey(d))){ n++; d.setDate(d.getDate()-1); }
-  return n;
+// Streak + freeze evaluation (src/streak.js): deterministic and
+// idempotent; newly freeze-bridged days are persisted once here.
+function streakInfo(){
+  const info = DKStreak.evaluate(learnedDates(), frozen, dateKey());
+  if (info.newlyFrozen.length){
+    frozen = info.frozen; store.set('frozen', frozen);
+  }
+  return info;
 }
+const streakDays = () => streakInfo().current;
 function toast(msg){ const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(()=>el.hidden = true, 2600); }
 
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -203,6 +262,99 @@ function illustration(k){
     <ellipse cx="215" cy="322" rx="150" ry="17" fill="#eadfc2"/></svg>`;
 }
 
+/* ---- Update UI state (Profile section + nav badge) ---- */
+const APP_VERSION = '0.2.1'; // fallback when no bridge (browser/dev)
+const displayVer = v => String(v || '').replace(/^(\d+\.\d+)\.\d+.*$/, '$1');
+let updateState = null;   // {currentVersion, packaged, lastCheck, installing}
+let updateProgress = null; // {stage, percent, message}
+let updateBusy = false;    // checking or installing from this UI
+const updaterBridge = () =>
+  (window.dailyKnowledge && window.dailyKnowledge.updater) || null;
+function devUpdateState(){
+  // Screenshot-only fake states (dkDev never exists packaged).
+  if (!window.dkDev || !window.dkDev.update) return null;
+  const base = { currentVersion: APP_VERSION, packaged: true,
+    platform: 'darwin', arch: 'arm64', installing: false };
+  if (window.dkDev.update === 'available') return { ...base, lastCheck: {
+    status: 'update-available', currentVersion: APP_VERSION,
+    latestVersion: '0.3.0', asset: { name: 'Daily Knowledge-0.3.0-arm64-mac.zip', size: 118000000 },
+    delta: { size: 2400000, manifestSize: 180000 } } };
+  return { ...base, lastCheck: { status: 'up-to-date',
+    currentVersion: APP_VERSION, latestVersion: APP_VERSION, asset: null, delta: null } };
+}
+function initUpdater(){
+  const dev = devUpdateState();
+  if (dev){ updateState = dev; return; }
+  const bridge = updaterBridge();
+  if (!bridge) return;
+  bridge.onState(state => { updateState = state; render(); });
+  bridge.onProgress(p => { updateProgress = p; if (view === 'profile') render(); });
+  bridge.getState().then(state => { updateState = state; render(); }).catch(() => {});
+}
+const updateAvailable = () =>
+  !!(updateState && updateState.lastCheck &&
+     updateState.lastCheck.status === 'update-available');
+async function checkForUpdateUI(){
+  const bridge = updaterBridge(); if (!bridge || updateBusy) return;
+  updateBusy = true; updateProgress = null; render();
+  try { await bridge.check(); } catch (e) { /* state carries the error */ }
+  updateBusy = false; render();
+}
+async function installUpdateUI(){
+  const bridge = updaterBridge(); if (!bridge || updateBusy) return;
+  updateBusy = true; render();
+  try {
+    const result = await bridge.install();
+    if (result && result.status === 'error'){
+      updateProgress = { stage: 'error', message: result.message };
+    }
+  } catch (e) {
+    updateProgress = { stage: 'error', message: String(e && e.message || e) };
+  }
+  updateBusy = false; render();
+}
+function updateSectionHTML(){
+  const L = t(), bridge = updaterBridge();
+  const current = (updateState && updateState.currentVersion) || APP_VERSION;
+  const check = updateState && updateState.lastCheck;
+  const installing = updateBusy || (updateState && updateState.installing);
+  let status = '', action = '';
+  if (!bridge && !window.dkDev){
+    status = `<p class="update-status">${L.updateUnavailable}</p>`;
+  } else if (updateProgress && updateProgress.stage === 'error'){
+    status = `<p class="update-status error">${esc(lang==='en' ? (updateProgress.message || L.updateError) : L.updateError)}</p>`;
+    action = `<button class="btn btn-ghost update-btn" id="updateCheckBtn">${L.retry}</button>`;
+  } else if (installing && updateProgress){
+    const p = updateProgress;
+    const label = p.stage === 'downloading' && p.percent != null ? L.downloading(p.percent)
+      : p.stage === 'restarting' ? L.restarting : L.installing;
+    status = `<p class="update-status">${label}</p>` +
+      (p.percent != null ? `<div class="bar update-bar"><i style="width:${p.percent}%"></i></div>` : '');
+  } else if (updateBusy){
+    status = `<p class="update-status">${L.checking}</p>`;
+  } else if (check && check.status === 'update-available'){
+    const bytes = check.delta ? check.delta.size + check.delta.manifestSize
+      : check.asset ? check.asset.size : 0;
+    status = `<p class="update-status available">${L.updateAvailable(displayVer(check.latestVersion))}</p>` +
+      (bytes ? `<p class="update-sub">${L.updateSize(Math.max(1, Math.round(bytes/1048576)))}</p>` : '');
+    action = `<button class="btn btn-primary update-btn" id="updateInstallBtn">${L.updateNow}</button>` +
+      `<button class="btn btn-ghost update-btn" id="updateCheckBtn">${L.checkUpdate}</button>`;
+  } else if (check && check.status === 'error'){
+    status = `<p class="update-status error">${esc(lang==='en' ? (check.message || L.updateError) : L.updateError)}</p>`;
+    action = `<button class="btn btn-ghost update-btn" id="updateCheckBtn">${L.retry}</button>`;
+  } else if (check && check.status === 'up-to-date'){
+    status = `<p class="update-status ok">✓ ${L.upToDate}</p>`;
+    action = `<button class="btn btn-ghost update-btn" id="updateCheckBtn">${L.checkUpdate}</button>`;
+  } else {
+    action = `<button class="btn btn-ghost update-btn" id="updateCheckBtn">${L.checkUpdate}</button>`;
+  }
+  return `<section class="profile-section" id="updateSection">
+    <h3>${L.updateTitle}</h3>
+    <p class="update-version">${L.versionLabel} <strong>${displayVer(current)}</strong>
+      <span class="update-internal">(${current})</span></p>
+    ${status}<div class="update-actions">${action}</div></section>`;
+}
+
 function renderChrome(){
   const L = t();
   document.documentElement.lang = lang;
@@ -216,7 +368,7 @@ function renderChrome(){
   $('#langVi').classList.toggle('on', lang === 'vi');
   const navItems = [['home','home',L.home],['library','library',L.library],['learned','checkCircle',L.learned],['profile','user',L.profile]];
   $('#nav').innerHTML = navItems.map(([v,ic,label]) =>
-    `<button data-view="${v}" class="${view===v || (view==='deep' && deepReturn.view===v)?'active':''}">${icon(ic)}${label}</button>`).join('');
+    `<button data-view="${v}" class="${view===v || (view==='deep' && deepReturn.view===v)?'active':''}">${icon(ic)}${label}${v==='profile' && updateAvailable() ? `<span class="nav-badge" title="${L.updateBadge}"></span>` : ''}</button>`).join('');
   document.querySelectorAll('#nav button').forEach(b => b.onclick = () => { view = b.dataset.view; render(); });
   $('#dateLine').textContent = L.dateFmt(new Date());
   const heads = { home:[L.title,L.sub], library:[L.libraryTitle,L.librarySub], learned:[L.learnedTitle,L.learnedSub], profile:[L.profileTitle,L.profileSub],
@@ -226,12 +378,14 @@ function renderChrome(){
 
 function renderRight(){
   const L = t(), now = new Date(), learnedDays = learnedDates();
+  const info = streakInfo();
   const monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay()+6)%7));
   let week = '';
   for (let i=0;i<7;i++){
     const d = new Date(monday); d.setDate(monday.getDate()+i);
     const isToday = dateKey(d) === dateKey(now), isLearned = learnedDays.has(dateKey(d));
-    week += `<div><div class="wd">${L.weekdays[i]}</div><div class="day ${isLearned?'learned':''} ${isToday?'today':''}">${d.getDate()}</div><div class="tick">${isLearned?'✓':''}</div></div>`;
+    const isFrozen = !isLearned && frozen.includes(dateKey(d));
+    week += `<div><div class="wd">${L.weekdays[i]}</div><div class="day ${isLearned?'learned':''} ${isFrozen?'frozen':''} ${isToday?'today':''}" ${isFrozen?`title="${L.frozenDay}"`:''}>${d.getDate()}</div><div class="tick ${isFrozen?'frozen-tick':''}">${isLearned?'✓':isFrozen?'❄':''}</div></div>`;
   }
   const monthLabel = lang === 'vi' ? L.month(now.getMonth()+1) : now.toLocaleDateString('en-GB',{month:'long'});
   const learnedN = learnedDates().size;
@@ -239,7 +393,7 @@ function renderRight(){
   const ring = `<svg class="ring" width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="none" stroke="#eee4cb" stroke-width="8"/><circle cx="36" cy="36" r="30" fill="none" stroke="#3e7d3a" stroke-width="8" stroke-linecap="round" stroke-dasharray="${2*Math.PI*30}" stroke-dashoffset="${2*Math.PI*30*(1-pct/100)}" transform="rotate(-90 36 36)"/><text x="36" y="41" text-anchor="middle" font-size="16" font-weight="800" fill="#2f612c">${pct}%</text></svg>`;
   $('#rightbar').innerHTML = `
     <div class="panel streak"><div class="flame">${icon('flame',1.6)}</div>
-      <div><strong>${streakDays()}</strong><div class="slabel">${L.streak}</div><div class="ssub">${L.keepStreak}</div></div></div>
+      <div><strong>${info.current}</strong><div class="slabel">${L.streak}</div><div class="ssub">${L.keepStreak}</div><div class="ssub longest">${L.longestShort(info.longest)}</div></div></div>
     <div class="panel"><h3>${L.thisWeek}<span style="color:var(--muted);font-size:13.5px">${monthLabel}</span></h3><div class="week">${week}</div></div>
     <div class="panel"><h3>${L.topics}<button id="viewAll">${L.viewAll} ›</button></h3>
       <div class="topics">${Object.entries(TOPICS).map(([key,tp]) => `
@@ -401,17 +555,64 @@ function renderView(){
     el.innerHTML = list.length ? `<div class="grid">${list.map(cardHTML).join('')}</div>` : `<div class="empty">${query ? L.emptySearch : L.emptyLearned}</div>`;
     bindCards();
   } else {
+    const info = streakInfo(), now = new Date();
+    if (!calCursor) calCursor = { y: now.getFullYear(), m: now.getMonth() };
+    const learnedDays = learnedDates(), frozenSet = new Set(frozen);
+    const first = new Date(calCursor.y, calCursor.m, 1);
+    const lead = (first.getDay() + 6) % 7; // Monday-first
+    const daysInMonth = new Date(calCursor.y, calCursor.m + 1, 0).getDate();
+    let cells = L.weekdays.map(w => `<div class="cal-wd">${w}</div>`).join('');
+    for (let i = 0; i < lead; i++) cells += '<div class="cal-day empty"></div>';
+    for (let d = 1; d <= daysInMonth; d++){
+      const key = dateKey(new Date(calCursor.y, calCursor.m, d));
+      const cls = ['cal-day',
+        learnedDays.has(key) ? 'learned' : frozenSet.has(key) ? 'frozen' : '',
+        key === dateKey(now) ? 'today' : ''].join(' ');
+      const mark = learnedDays.has(key) ? '✓' : frozenSet.has(key) ? '❄' : '';
+      const title = learnedDays.has(key) ? L.learnedDay
+        : frozenSet.has(key) ? L.frozenDay : key === dateKey(now) ? L.todayLabel : '';
+      cells += `<div class="${cls}" ${title?`title="${title}"`:''}><span>${d}</span>${mark?`<i>${mark}</i>`:''}</div>`;
+    }
+    const monthTitle = lang === 'vi'
+      ? `${L.month(calCursor.m + 1)} ${calCursor.y}`
+      : first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
     el.innerHTML = `<div class="profile-card">
-      <div class="stat-grid">
+      <div class="stat-grid stat-grid-4">
         <div class="stat-box"><strong>${learnedCount()}</strong><span>${L.totalLearned}</span></div>
-        <div class="stat-box"><strong>${streakDays()}</strong><span>${L.currentStreak}</span></div>
+        <div class="stat-box"><strong>${info.current}</strong><span>${L.currentStreak}</span></div>
+        <div class="stat-box"><strong>${info.longest}</strong><span>${L.longestStreak}</span></div>
         <div class="stat-box"><strong>${saved.length}</strong><span>${L.savedCount}</span></div></div>
-      <p style="color:var(--muted);margin-bottom:16px">${L.langNote}: <b>${lang==='vi'?'Tiếng Việt':'English'}</b> — EN | VI</p>
+      <section class="profile-section">
+        <div class="cal-head"><h3>${L.calendar}</h3>
+          <div class="cal-nav"><button id="calPrev" title="${L.prevMonth}">‹</button>
+            <strong>${monthTitle}</strong>
+            <button id="calNext" title="${L.nextMonth}">›</button></div></div>
+        <div class="cal-grid">${cells}</div>
+        <div class="cal-legend">
+          <span><i class="dot learned"></i>${L.learnedDay}</span>
+          <span><i class="dot frozen"></i>${L.frozenDay}</span>
+          <span><i class="dot today"></i>${L.todayLabel}</span></div>
+        <div class="freeze-row">${icon('snow')}
+          <div><strong>${L.freezeTitle}: ${info.freezeAvailable ? L.freezeAvailable : L.freezeUsed}</strong>
+          <p>${L.freezeNote}</p></div></div>
+      </section>
+      ${updateSectionHTML()}
+      <p style="color:var(--muted);margin:20px 0 16px">${L.langNote}: <b>${lang==='vi'?'Tiếng Việt':'English'}</b> — EN | VI</p>
       <button class="btn danger" id="resetBtn">${L.reset}</button></div>`;
+    const shiftMonth = delta => {
+      const d = new Date(calCursor.y, calCursor.m + delta, 1);
+      calCursor = { y: d.getFullYear(), m: d.getMonth() }; render();
+    };
+    $('#calPrev').onclick = () => shiftMonth(-1);
+    $('#calNext').onclick = () => shiftMonth(1);
+    const checkBtn = $('#updateCheckBtn'), installBtn = $('#updateInstallBtn');
+    if (checkBtn) checkBtn.onclick = checkForUpdateUI;
+    if (installBtn) installBtn.onclick = installUpdateUI;
     $('#resetBtn').onclick = () => {
       if (!confirm(L.resetConfirm)) return;
-      learned = {}; saved = []; overrides = {}; quizState = {};
-      store.set('learned', learned); store.set('saved', saved); store.set('overrides', overrides);
+      learned = {}; saved = []; overrides = {}; quizState = {}; frozen = [];
+      store.set('learned', learned); store.set('saved', saved);
+      store.set('overrides', overrides); store.set('frozen', frozen);
       currentId = dailyItem().id; render();
     };
   }
@@ -430,7 +631,15 @@ $('#searchInput').addEventListener('input', e => {
   render();
   const inp = $('#searchInput'); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
 });
+if (window.dkDev && ['home','library','learned','profile'].includes(window.dkDev.view)){
+  view = window.dkDev.view;
+}
+initUpdater();
 render();
+if (window.dkDev && window.dkDev.scroll){
+  const target = document.querySelector(window.dkDev.scroll);
+  if (target) target.scrollIntoView({ block: 'start' });
+}
 
 let _lastDay = dateKey();
 setInterval(() => { if (dateKey() !== _lastDay){ _lastDay = dateKey(); quizState = {}; currentId = dailyItem().id; render(); } }, 30000);
