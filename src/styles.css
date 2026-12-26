@@ -231,3 +231,49 @@ button.meta.saved{background:var(--soft);color:var(--green-d);font-weight:700;bo
 .update-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
 .update-btn{padding:12px 22px;font-size:14.5px}
 .update-bar{max-width:420px;margin-top:12px}
+
+/* 0.3: dictionary popup + vocabulary notebook — additive only,
+   reuses existing palette/variables. Sidebar keeps 5 nav items:
+   side-art is margin-top:auto and shrinks first, so no clipping
+   at the 1080x700 minimum window. */
+.dict-pop{position:fixed;z-index:60;width:348px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow-y:auto;background:#fffdf7;border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 44px rgba(90,70,30,.28);padding:18px 20px 16px}
+.dict-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.dict-head strong{font-size:23px;color:#22331d;letter-spacing:-.3px}
+.dict-base{color:var(--green-d);font-weight:700;font-size:14.5px}
+.dict-close{margin-left:auto;width:30px;height:30px;flex:none;align-self:center}
+.dict-close svg{width:15px;height:15px}
+.dict-meta{display:flex;gap:9px;align-items:center;margin-top:7px;flex-wrap:wrap}
+.dict-ipa{color:var(--muted);font-size:15px}
+.vocab-pos{background:var(--soft);color:var(--green-d);border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.dict-vi{margin-top:11px;font-size:17px;font-weight:700;line-height:1.45;color:#2c3a26}
+.dict-en{margin-top:5px;font-size:14.5px;line-height:1.55;color:#55624c}
+.dict-context{margin-top:13px;background:#f6efdb;border-left:4px solid #d9b96a;border-radius:0 12px 12px 0;padding:10px 14px}
+.dict-context span{font-size:11.5px;font-weight:800;letter-spacing:1.2px;color:#8a7a45;text-transform:uppercase}
+.dict-context p{margin-top:4px;font-size:14px;line-height:1.55;color:#5a5238;font-style:italic}
+.dict-actions{display:flex;gap:10px;margin-top:15px;flex-wrap:wrap}
+.dict-btn{padding:11px 18px;font-size:14px}
+.dict-btn svg{width:17px;height:17px}
+.dict-saved{background:var(--soft);color:var(--green-d);border-color:#cfe0bd}
+.dict-notfound{margin-top:10px;font-size:16px;font-weight:700;line-height:1.5;color:#2c3a26}
+.dict-hint{margin-top:6px;font-size:14px;line-height:1.55;color:var(--muted)}
+.vocab-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.vocab-count{font-weight:800;color:var(--green-d);font-size:16px}
+.vocab-search{min-width:260px;margin-top:0}
+.vocab-list{display:flex;flex-direction:column;gap:14px}
+.vocab-card{display:flex;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px}
+.vocab-main{flex:1;min-width:0}
+.vocab-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.vocab-head strong{font-size:21px;color:#22331d}
+.vocab-surface{color:var(--muted);font-size:13.5px;font-weight:600}
+.vocab-ipa{color:var(--muted);font-size:14.5px}
+.vocab-vi{margin-top:8px;font-size:16px;font-weight:700;line-height:1.45;color:#2c3a26}
+.vocab-en{margin-top:4px;font-size:14.5px;line-height:1.55;color:#55624c}
+.vocab-context{margin-top:11px;background:#f6efdb;border-left:4px solid #d9b96a;border-radius:0 12px 12px 0;padding:10px 14px;font-size:14px;line-height:1.55;color:#5a5238;font-style:italic}
+.vocab-meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
+.vocab-source{border:0;background:none;padding:0;color:var(--green);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;text-align:left}
+.vocab-source:hover{text-decoration:underline}
+.vocab-actions{display:flex;flex-direction:column;gap:8px;flex:none}
+.vocab-actions .icon-btn{width:38px;height:38px}
+.vocab-actions .icon-btn svg{width:18px;height:18px}
+.vocab-del:hover{background:#fdf0ec;color:#b04a3a;border-color:#e3b7b0}
+@media(max-width:1280px){.week .day{width:30px;height:30px}}

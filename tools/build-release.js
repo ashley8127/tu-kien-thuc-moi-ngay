@@ -3,7 +3,7 @@
  *
  * Usage:
  *   node tools/build-release.js [--skip-build]
- *     [--prev-version 0.2.0]
+ *     [--prev-version 0.2.1]
  *     [--prev-arm64 <Daily Knowledge.app>]
  *     [--prev-x64   <Daily Knowledge.app>]
  *
@@ -20,11 +20,9 @@
  * asar is disabled (package.json build.asar) so delta updates can
  * replace individual files; manifest/diff logic is shared with
  * the updater (main/updater.js). Previous-bundle defaults point
- * at the 0.2.0 snapshot taken before the 0.2.1 build
- * (../dk-prev-0.2.0/{arm64,x64}); 0.2.0 has no updater, so the
- * delta-from-0.2.0 assets are documentary/future-proofing — the
- * in-app updater works from 0.2.1 onward and 0.2.1 itself is a
- * one-time manual install. */
+ * at the 0.2.1 snapshot taken before the 0.3.0 build
+ * (../dk-prev-0.2.1/{arm64,x64}); the delta-from-0.2.1 assets are
+ * what the in-app updater on the user's 0.2.1 install downloads. */
 'use strict';
 
 const fs = require('fs');
@@ -42,12 +40,12 @@ const argValue = (name) => {
   return i >= 0 ? args[i + 1] : null;
 };
 const skipBuild = args.includes('--skip-build');
-const prevVersion = argValue('--prev-version') || '0.2.0';
+const prevVersion = argValue('--prev-version') || '0.2.1';
 const prevBundles = {
   arm64: argValue('--prev-arm64') ||
-    path.join(repo, '..', 'dk-prev-0.2.0', 'arm64', 'Daily Knowledge.app'),
+    path.join(repo, '..', 'dk-prev-0.2.1', 'arm64', 'Daily Knowledge.app'),
   x64: argValue('--prev-x64') ||
-    path.join(repo, '..', 'dk-prev-0.2.0', 'x64', 'Daily Knowledge.app'),
+    path.join(repo, '..', 'dk-prev-0.2.1', 'x64', 'Daily Knowledge.app'),
 };
 const builtApps = {
   arm64: path.join(dist, 'mac-arm64', 'Daily Knowledge.app'),
@@ -104,7 +102,7 @@ async function buildManifest(arch, fullApp) {
   return { manifest, out };
 }
 
-// Previous bundles (0.2.0) keep app code inside app.asar. Expand
+// Very old previous bundles (0.2.0) keep app code inside app.asar. Expand
 // its entries to the plain-file layout (Contents/Resources/app/…)
 // using the hashes in the asar header, so the delta diff compares
 // file contents, not container formats. (Same approach as

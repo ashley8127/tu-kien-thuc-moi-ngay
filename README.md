@@ -2,10 +2,10 @@
 
 ## ⬇️ Tải app / Download
 
-- **Mac Apple Silicon (M1/M2/M3/M4):** [Daily Knowledge 0.2 for Mac arm64](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.2.1/Daily.Knowledge-0.2.1-arm64-mac.zip)
-- **Mac Intel:** [Daily Knowledge 0.2 for Mac Intel](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.2.1/Daily.Knowledge-0.2.1-mac.zip)
-- **Windows (cài đặt / installer):** [DailyKnowledge-0.2.1-win-x64.exe](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.2.1/DailyKnowledge-0.2.1-win-x64.exe)
-- **Windows (zip, không cần cài / portable):** [Daily Knowledge 0.2 for Windows](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.2.1/Daily.Knowledge-0.2.1-win.zip)
+- **Mac Apple Silicon (M1/M2/M3/M4):** [Daily Knowledge 0.3 for Mac arm64](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.3.0/Daily.Knowledge-0.3.0-arm64-mac.zip)
+- **Mac Intel:** [Daily Knowledge 0.3 for Mac Intel](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.3.0/Daily.Knowledge-0.3.0-mac.zip)
+- **Windows (cài đặt / installer):** [DailyKnowledge-0.3.0-win-x64.exe](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.3.0/DailyKnowledge-0.3.0-win-x64.exe)
+- **Windows (zip, không cần cài / portable):** [Daily Knowledge 0.3 for Windows](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.3.0/Daily.Knowledge-0.3.0-win.zip)
 - Tất cả bản phát hành / All releases: https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases
 
 > Mac: giải nén rồi kéo **Daily Knowledge.app** vào Applications. Lần đầu mở, nếu macOS chặn, bấm chuột phải vào app → **Open** → **Open**.
@@ -26,9 +26,11 @@ Mỗi ngày app tự random một kiến thức trong kho **300 mục** thuộc 
 - **Thư viện:** xem toàn bộ kho kiến thức, lọc theo chủ đề, lưu lại mục yêu thích, tìm kiếm.
 - **Đã học:** xem lại mọi kiến thức đã mở khóa.
 - **Chuỗi học nâng cấp:** kỷ lục chuỗi dài nhất, lịch tháng ở trang Cá nhân, và **1 lượt đóng băng chuỗi mỗi tháng** — lỡ đúng 1 ngày giữa hai ngày đã học thì lượt đóng băng tự giữ chuỗi (lỡ 2 ngày liên tiếp vẫn đứt; sang tháng mới cấp lại, không cộng dồn).
-- Dữ liệu tiến độ và mục đã lưu nằm trên máy của bạn và được giữ qua các lần mở/cập nhật app.
+- **Từ điển + Sổ từ vựng:** nhấp đúp một từ tiếng Anh bất cứ đâu khi đọc (thẻ hôm nay, bài Đọc sâu, quiz, Thư viện) để xem phiên âm, loại từ, nghĩa tiếng Việt, định nghĩa tiếng Anh và nghe phát âm; lưu từ vào **Sổ từ vựng** kèm câu chứa từ và bài gốc để ôn lại. Tra từ online (cần mạng); từ đã tra được lưu đệm và sổ từ vựng dùng offline.
+- Dữ liệu tiến độ, mục đã lưu và sổ từ vựng nằm trên máy của bạn và được giữ qua các lần mở/cập nhật app.
 
-Every day the app picks one of **300 pieces** across **10 topics** (30 each: History, Science, Art, Language, Nature, Finance, Society & Culture, Technology, Literature, Body & Health). Each piece has a quick-read card, a sectioned **Read deeper** article (~3 minutes) and a **3-question quiz** at the end — answer all three correctly to mark it learned. Full English/Vietnamese toggle, streaks, weekly calendar, searchable library and saved items. Your progress stays on your machine.
+Every day the app picks one of **300 pieces** across **10 topics** (30 each: History, Science, Art, Language, Nature, Finance, Society & Culture, Technology, Literature, Body & Health). Each piece has a quick-read card, a sectioned **Read deeper** article (~3 minutes) and a **3-question quiz** at the end — answer all three correctly to mark it learned. Double-click any English word while reading for an online dictionary popup (internet needed; lookups are cached and the notebook works offline) (IPA, part of speech, Vietnamese meaning, English definition, listen) and save it to your **Vocabulary notebook** with its context sentence and source piece. Full English/Vietnamese toggle, streaks, weekly calendar, searchable library and saved items. Your progress stays on your machine.
+
 
 ## Chạy từ mã nguồn / Run from source
 
@@ -42,6 +44,19 @@ npm test
 
 ## Phiên bản / Version
 
+**0.3** — từ điển Anh–Việt online: nhấp đúp một từ khi đọc để tra phiên âm/loại từ/nghĩa và nghe phát âm, lưu vào Sổ từ vựng kèm câu chứa từ + bài gốc, tìm kiếm trong sổ.
+
 **0.2** — 300 kiến thức / 10 lĩnh vực × 30, bài Đọc sâu + quiz 3 câu để đánh dấu đã học, song ngữ EN/VI. Bản gộp 0.2.1 thêm: cập nhật trong app (Cá nhân → Kiểm tra cập nhật, tải phần thay đổi từ GitHub Releases, Mac + Windows) và chuỗi học nâng cấp (kỷ lục chuỗi dài nhất, lịch tháng, 1 lượt đóng băng chuỗi/tháng).
 
 **0.1** — bản đầu tiên: kho 51 kiến thức song ngữ, random theo ngày, EN/VI, thư viện, chuỗi ngày học, Mac + Windows.
+
+## Từ điển Anh–Việt online / Online EN–VI dictionary
+
+Bản 0.3 tra từ điển **online** (bấm đúp một từ tiếng Anh khi đọc; cần kết nối mạng, app không kèm dữ liệu từ điển đóng gói). Nguồn tra cứu, xin cảm ơn:
+
+- **Wiktionary tiếng Việt** (vi.wiktionary.org) và các cộng tác viên: nghĩa tiếng Việt, phiên âm IPA và từ loại, qua API của Wikimedia.
+- **Free Dictionary API** (api.dictionaryapi.dev): định nghĩa tiếng Anh, phiên âm và âm thanh phát âm.
+
+Từ đã tra được lưu đệm trên máy (tra lại tức thì, kể cả khi mất mạng) và từ đã lưu vào **Sổ từ vựng** dùng hoàn toàn offline.
+
+Version 0.3 looks words up **online** (double-click an English word while reading; an internet connection is needed and no dictionary data is bundled with the app). Sources, with thanks: Vietnamese Wiktionary contributors (vi.wiktionary.org — Vietnamese meanings, IPA and part of speech, via the Wikimedia API) and the Free Dictionary API (api.dictionaryapi.dev — English definitions, IPA and pronunciation audio). Looked-up words are cached on your machine (instant repeat lookups, even offline) and words saved to the **Vocabulary notebook** work fully offline.
