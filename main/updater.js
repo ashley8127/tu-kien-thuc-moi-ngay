@@ -1,5 +1,5 @@
 // Daily Knowledge — in-app updater (main process), adapted from
-// Daily Knowledge's proven updater (tu-kien-thuc-moi-ngay/main/updater.js).
+// CozyInk's proven updater (mac-notes/main/updater.js).
 //
 // Unsigned app, so Squirrel/electron-updater cannot be used.
 // Instead: check the GitHub Releases API for

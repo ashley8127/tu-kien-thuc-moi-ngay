@@ -20,7 +20,7 @@ Name "Daily Knowledge"
 OutFile "${OUTFILE}"
 InstallDir "$LOCALAPPDATA\Programs\Daily Knowledge"
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
+SetCompressor lzma
 VIProductVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "Daily Knowledge"
 VIAddVersionKey "FileDescription" "Daily Knowledge installer"

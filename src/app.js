@@ -322,7 +322,7 @@ function updateSectionHTML(){
   if (!bridge && !window.dkDev){
     status = `<p class="update-status">${L.updateUnavailable}</p>`;
   } else if (updateProgress && updateProgress.stage === 'error'){
-    status = `<p class="update-status error">${esc(updateProgress.message || L.updateError)}</p>`;
+    status = `<p class="update-status error">${esc(lang==='en' ? (updateProgress.message || L.updateError) : L.updateError)}</p>`;
     action = `<button class="btn btn-ghost update-btn" id="updateCheckBtn">${L.retry}</button>`;
   } else if (installing && updateProgress){
     const p = updateProgress;
@@ -340,7 +340,7 @@ function updateSectionHTML(){
     action = `<button class="btn btn-primary update-btn" id="updateInstallBtn">${L.updateNow}</button>` +
       `<button class="btn btn-ghost update-btn" id="updateCheckBtn">${L.checkUpdate}</button>`;
   } else if (check && check.status === 'error'){
-    status = `<p class="update-status error">${esc(check.message || L.updateError)}</p>`;
+    status = `<p class="update-status error">${esc(lang==='en' ? (check.message || L.updateError) : L.updateError)}</p>`;
     action = `<button class="btn btn-ghost update-btn" id="updateCheckBtn">${L.retry}</button>`;
   } else if (check && check.status === 'up-to-date'){
     status = `<p class="update-status ok">✓ ${L.upToDate}</p>`;
@@ -378,6 +378,7 @@ function renderChrome(){
 
 function renderRight(){
   const L = t(), now = new Date(), learnedDays = learnedDates();
+  const info = streakInfo();
   const monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay()+6)%7));
   let week = '';
   for (let i=0;i<7;i++){
@@ -392,7 +393,7 @@ function renderRight(){
   const ring = `<svg class="ring" width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="none" stroke="#eee4cb" stroke-width="8"/><circle cx="36" cy="36" r="30" fill="none" stroke="#3e7d3a" stroke-width="8" stroke-linecap="round" stroke-dasharray="${2*Math.PI*30}" stroke-dashoffset="${2*Math.PI*30*(1-pct/100)}" transform="rotate(-90 36 36)"/><text x="36" y="41" text-anchor="middle" font-size="16" font-weight="800" fill="#2f612c">${pct}%</text></svg>`;
   $('#rightbar').innerHTML = `
     <div class="panel streak"><div class="flame">${icon('flame',1.6)}</div>
-      <div><strong>${streakInfo().current}</strong><div class="slabel">${L.streak}</div><div class="ssub">${L.keepStreak}</div><div class="ssub longest">${L.longestShort(streakInfo().longest)}</div></div></div>
+      <div><strong>${info.current}</strong><div class="slabel">${L.streak}</div><div class="ssub">${L.keepStreak}</div><div class="ssub longest">${L.longestShort(info.longest)}</div></div></div>
     <div class="panel"><h3>${L.thisWeek}<span style="color:var(--muted);font-size:13.5px">${monthLabel}</span></h3><div class="week">${week}</div></div>
     <div class="panel"><h3>${L.topics}<button id="viewAll">${L.viewAll} ›</button></h3>
       <div class="topics">${Object.entries(TOPICS).map(([key,tp]) => `

@@ -81,10 +81,12 @@ function buildBundles() {
   // Windows installer: electron-builder's NSIS target needs Wine
   // on Linux, so build it with makensis from win-unpacked.
   writeIcoFromPng(path.join(repo, 'assets', 'icon.png'), path.join(dist, 'icon.ico'));
+  fs.mkdirSync(path.join(dist, '.nsis-tmp'), { recursive: true });
   run('makensis', ['-DVERSION=' + version,
     '-DAPPDIR=' + path.join(dist, 'win-unpacked'),
     '-DOUTFILE=' + path.join(dist, 'DailyKnowledge-' + version + '-win-x64.exe'),
-    path.join(repo, 'tools', 'daily-knowledge-installer.nsi')]);
+    path.join(repo, 'tools', 'daily-knowledge-installer.nsi')],
+    { env: { ...process.env, TMPDIR: path.join(dist, '.nsis-tmp') } });
 }
 
 async function buildManifest(arch, fullApp) {
@@ -194,9 +196,13 @@ async function main() {
     }
   }
   console.log('\nrelease assets for v' + version + ':');
+  const missing = [];
   for (const f of assets) {
     if (fs.existsSync(f)) console.log('  ' + path.basename(f) + '  ' + sizeOf(f) + ' bytes (' + mb(sizeOf(f)) + ')');
-    else console.log('  MISSING: ' + path.basename(f));
+    else { console.log('  MISSING: ' + path.basename(f)); missing.push(path.basename(f)); }
+  }
+  if (missing.length) {
+    throw new Error('release build incomplete, missing assets: ' + missing.join(', '));
   }
 }
 
