@@ -1,0 +1,43 @@
+{
+  "author": "ashley8127",
+  "build": {
+    "appId": "com.ashley8127.dailyknowledge",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "assets/icon.png",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.education",
+      "icon": "assets/icon.png",
+      "target": [
+        "zip"
+      ]
+    },
+    "productName": "Daily Knowledge",
+    "win": {
+      "icon": "assets/icon.png",
+      "target": [
+        "zip"
+      ]
+    }
+  },
+  "description": "Mỗi ngày một kiến thức — Daily Knowledge desktop app",
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "license": "MIT",
+  "main": "main.js",
+  "name": "tu-kien-thuc-moi-ngay",
+  "scripts": {
+    "dist": "electron-builder --mac zip --arm64 --x64 --win zip --x64",
+    "dist:mac": "electron-builder --mac zip --arm64 --x64",
+    "dist:win": "electron-builder --win zip --x64",
+    "start": "electron .",
+    "test": "node --test test/*.test.js"
+  },
+  "version": "0.1.0"
+}
