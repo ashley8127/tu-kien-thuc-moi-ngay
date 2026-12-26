@@ -21,7 +21,8 @@
       "icon": "assets/icon.png",
       "target": [
         "zip"
-      ]
+      ],
+      "signAndEditExecutable": false
     }
   },
   "description": "Mỗi ngày một kiến thức — Daily Knowledge desktop app",
