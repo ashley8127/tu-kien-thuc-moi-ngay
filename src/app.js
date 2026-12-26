@@ -71,7 +71,10 @@ let lang = store.get('lang', 'vi');
 let view = 'home';
 let filterTopic = 'all';
 let query = '';
-let learned = store.get('learned', {});   // id -> dateKey
+let learned = store.get('learned', {});   // id -> [dateKey,...]
+for (const k in learned) if (!Array.isArray(learned[k])) learned[k] = [learned[k]];
+const learnedDates = () => new Set(Object.values(learned).flat());
+const learnedCount = () => Object.keys(learned).length;
 let saved = store.get('saved', []);       // [id]
 let overrides = store.get('overrides', {}); // dateKey -> id
 
@@ -87,7 +90,7 @@ let currentId = dailyItem().id;
 const item = () => KNOWLEDGE[currentId];
 
 function streakDays(){
-  const days = new Set(Object.values(learned));
+  const days = learnedDates();
   let n = 0; const d = new Date();
   if (!days.has(dateKey(d))) d.setDate(d.getDate()-1);
   while (days.has(dateKey(d))){ n++; d.setDate(d.getDate()-1); }
@@ -139,7 +142,7 @@ function renderRight(){
     week += `<div><div class="wd">${L.weekdays[i]}</div><div class="day ${isLearned?'learned':''} ${isToday?'today':''}">${d.getDate()}</div><div class="tick">${isLearned?'✓':''}</div></div>`;
   }
   const monthLabel = lang === 'vi' ? L.month(now.getMonth()+1) : now.toLocaleDateString('en-GB',{month:'long'});
-  const learnedN = Object.keys(learned).length;
+  const learnedN = learnedCount();
   const pct = Math.min(100, Math.round(learnedN/365*100));
   const ring = `<svg class="ring" width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="none" stroke="#eee4cb" stroke-width="8"/><circle cx="36" cy="36" r="30" fill="none" stroke="#3e7d3a" stroke-width="8" stroke-linecap="round" stroke-dasharray="${2*Math.PI*30}" stroke-dashoffset="${2*Math.PI*30*(1-pct/100)}" transform="rotate(-90 36 36)"/><text x="36" y="41" text-anchor="middle" font-size="16" font-weight="800" fill="#2f612c">${pct}%</text></svg>`;
   $('#rightbar').innerHTML = `
@@ -159,8 +162,8 @@ function renderRight(){
 
 function heroHTML(){
   const L = t(), k = item(), tp = TOPICS[k.topic];
-  const isSaved = saved.includes(k.id), isDone = learned[k.id] === dateKey() || learned[k.id] != null;
-  const learnedN = Object.keys(learned).length;
+  const isSaved = saved.includes(k.id), isDone = (learned[k.id]||[]).includes(dateKey());
+  const learnedN = learnedCount();
   const statParts = k.stat[lang].split('·').map(s => s.trim());
   return `<div class="hero"><div class="hero-grid"><div>
     <div class="chip-row"><span class="topic-chip" style="background:${tp.soft};color:${tp.color}">${icon(tp.icon)}${tp[lang]}</span>
@@ -210,7 +213,10 @@ function renderView(){
     el.innerHTML = heroHTML();
     $('#saveBtn').onclick = () => toggleSave(currentId);
     $('#doneBtn').onclick = () => {
-      if (!learned[currentId]){ learned[currentId] = dateKey(); store.set('learned', learned); toast(L.toastDone); }
+      if (!(learned[currentId]||[]).includes(dateKey())){
+        learned[currentId] = [...(learned[currentId]||[]), dateKey()];
+        store.set('learned', learned); toast(L.toastDone);
+      }
       render();
     };
     $('#shuffleBtn').onclick = () => {
@@ -235,7 +241,7 @@ function renderView(){
   } else {
     el.innerHTML = `<div class="profile-card">
       <div class="stat-grid">
-        <div class="stat-box"><strong>${Object.keys(learned).length}</strong><span>${L.totalLearned}</span></div>
+        <div class="stat-box"><strong>${learnedCount()}</strong><span>${L.totalLearned}</span></div>
         <div class="stat-box"><strong>${streakDays()}</strong><span>${L.currentStreak}</span></div>
         <div class="stat-box"><strong>${saved.length}</strong><span>${L.savedCount}</span></div></div>
       <p style="color:var(--muted);margin-bottom:16px">${L.langNote}: <b>${lang==='vi'?'Tiếng Việt':'English'}</b> — EN | VI</p>
