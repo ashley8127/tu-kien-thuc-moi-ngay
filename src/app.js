@@ -27,7 +27,7 @@ const I18N = {
   vi:{brand:'Mỗi ngày',brandSub:'một kiến thức',home:'Trang chủ',library:'Thư viện',learned:'Đã học',profile:'Cá nhân',
     title:'Hôm nay bạn <span class="hl">học gì?</span>',sub:'Một kiến thức mới mỗi ngày — nhẹ nhàng, đều đặn, nhớ lâu hơn.',
     search:'Tìm kiến thức...',today:'KIẾN THỨC HÔM NAY',read:'phút đọc',easy:'Mức dễ',save:'Lưu vào Thư viện',saved:'Đã lưu',
-    done:'Đã học xong',doneAlready:'Đã học hôm nay',shuffle:'Đổi chủ đề khác',progress:'Kiến thức',
+    done:'Đã học xong',doneAlready:'Đã học hôm nay',shuffle:'Đổi chủ đề khác',viewing:'ĐANG XEM',backToday:'Về kiến thức hôm nay',progress:'Ngày đã học',
     streak:'ngày liên tiếp',keepStreak:'Giữ chuỗi học nhé!',thisWeek:'Tuần này',topics:'Chủ đề',viewAll:'Xem tất cả',
     randomNote:'Mỗi ngày app tự <b>random</b> một chủ đề',learnedCount:n=>`Đã học ${n} kiến thức`,
     goalSub:'Mỗi ngày một chút, đủ 365 kiến thức trong năm.',libraryTitle:'Thư viện <span class="hl">kiến thức</span>',
@@ -45,9 +45,9 @@ const I18N = {
   en:{brand:'Daily',brandSub:'knowledge',home:'Home',library:'Library',learned:'Learned',profile:'Profile',
     title:'What will you <span class="hl">learn today?</span>',sub:'One new piece of knowledge a day — light, steady, memorable.',
     search:'Search knowledge...',today:"TODAY'S KNOWLEDGE",read:'min read',easy:'Easy level',save:'Save to Library',saved:'Saved',
-    done:'Mark as learned',doneAlready:'Learned today',shuffle:'Shuffle topic',progress:'Knowledge',
+    done:'Mark as learned',doneAlready:'Learned today',shuffle:'Shuffle topic',viewing:'NOW VIEWING',backToday:"Back to today's piece",progress:'Days learned',
     streak:'day streak',keepStreak:'Keep your streak going!',thisWeek:'This week',topics:'Topics',viewAll:'View all',
-    randomNote:'The app <b>randomises</b> a topic every day',learnedCount:n=>`${n} pieces learned`,
+    randomNote:'The app <b>randomises</b> a topic every day',learnedCount:n=>`${n} piece${n===1?'':'s'} learned`,
     goalSub:'A little each day adds up to 365 in a year.',libraryTitle:'Knowledge <span class="hl">library</span>',
     librarySub:'Every piece in the cabinet — search and save what you love.',learnedTitle:'<span class="hl">Learned</span> knowledge',
     learnedSub:'Everything you have unlocked. Revisit any time.',profileTitle:'Profile',profileSub:'Your learning progress.',
@@ -57,7 +57,7 @@ const I18N = {
     toastDone:'Well done! Today’s knowledge recorded.',toastSaved:'Saved to Library.',toastUnsaved:'Removed from saved.',
     toastShuffle:'Shuffled to a different topic.',totalLearned:'pieces learned',currentStreak:'day streak',
     savedCount:'pieces saved',reset:'Reset all progress',resetConfirm:'Delete all progress, streak and saved items?',
-    langNote:'Interface and content language',month:m=>d=>d.toLocaleDateString('en-GB',{month:'long'}),
+    langNote:'Interface and content language',month:m=>['January','February','March','April','May','June','July','August','September','October','November','December'][m-1],
     weekdays:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
     dateFmt:d=>d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),
     learnedOn:'Learned',statLabel:'Highlight'}
@@ -116,6 +116,7 @@ function illustration(k){
 function renderChrome(){
   const L = t();
   document.documentElement.lang = lang;
+  document.title = lang==='vi' ? 'Mỗi ngày một kiến thức' : 'Daily Knowledge';
   $('#logo').innerHTML = icon('book', 1.7);
   $('#brandTitle').textContent = L.brand; $('#brandSub').textContent = L.brandSub;
   $('#globeIcon').innerHTML = icon('globe');
@@ -133,7 +134,7 @@ function renderChrome(){
 }
 
 function renderRight(){
-  const L = t(), now = new Date(), learnedDays = new Set(Object.values(learned));
+  const L = t(), now = new Date(), learnedDays = learnedDates();
   const monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay()+6)%7));
   let week = '';
   for (let i=0;i<7;i++){
@@ -142,7 +143,7 @@ function renderRight(){
     week += `<div><div class="wd">${L.weekdays[i]}</div><div class="day ${isLearned?'learned':''} ${isToday?'today':''}">${d.getDate()}</div><div class="tick">${isLearned?'✓':''}</div></div>`;
   }
   const monthLabel = lang === 'vi' ? L.month(now.getMonth()+1) : now.toLocaleDateString('en-GB',{month:'long'});
-  const learnedN = learnedCount();
+  const learnedN = learnedDates().size;
   const pct = Math.min(100, Math.round(learnedN/365*100));
   const ring = `<svg class="ring" width="72" height="72" viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" fill="none" stroke="#eee4cb" stroke-width="8"/><circle cx="36" cy="36" r="30" fill="none" stroke="#3e7d3a" stroke-width="8" stroke-linecap="round" stroke-dasharray="${2*Math.PI*30}" stroke-dashoffset="${2*Math.PI*30*(1-pct/100)}" transform="rotate(-90 36 36)"/><text x="36" y="41" text-anchor="middle" font-size="16" font-weight="800" fill="#2f612c">${pct}%</text></svg>`;
   $('#rightbar').innerHTML = `
@@ -163,22 +164,22 @@ function renderRight(){
 function heroHTML(){
   const L = t(), k = item(), tp = TOPICS[k.topic];
   const isSaved = saved.includes(k.id), isDone = (learned[k.id]||[]).includes(dateKey());
-  const learnedN = learnedCount();
+  const learnedN = learnedDates().size;
   const statParts = k.stat[lang].split('·').map(s => s.trim());
   return `<div class="hero"><div class="hero-grid"><div>
     <div class="chip-row"><span class="topic-chip" style="background:${tp.soft};color:${tp.color}">${icon(tp.icon)}${tp[lang]}</span>
-      <span class="today-label">· ${L.today}</span><span class="hero-date">${new Date().toLocaleDateString(lang==='vi'?'vi-VN':'en-GB')}</span></div>
+      <span class="today-label">· ${currentId===dailyItem().id?L.today:L.viewing}</span><span class="hero-date">${new Date().toLocaleDateString(lang==='vi'?'vi-VN':'en-GB')}</span></div>
     <h2>${k.title[lang]}</h2><p class="body">${k.body[lang]}</p><div class="extra">${k.extra[lang]}</div>
     <div class="meta-row"><span class="meta">${icon('clock')}${k.minutes} ${L.read}</span>
       <span class="meta">${icon('spark')}${L.easy}</span>
       <button class="meta ${isSaved?'saved':''}" id="saveBtn">${icon('bookmark')}${isSaved?L.saved:L.save}</button></div>
     <div class="actions">
       <button class="btn btn-primary ${isDone?'done':''}" id="doneBtn">${icon('checkCircle',2)}${isDone?L.doneAlready:L.done}</button>
-      <button class="btn btn-ghost" id="shuffleBtn">${icon('shuffle')}${L.shuffle}</button></div>
+      <button class="btn btn-ghost" id="shuffleBtn">${icon('shuffle')}${currentId===dailyItem().id?L.shuffle:L.backToday}</button></div>
     <div class="progress-line"><div class="plabel">${L.progress} &nbsp;<b>${learnedN} / 365</b></div>
       <div class="bar"><i style="width:${Math.min(100,learnedN/365*100)}%"></i></div></div>
     </div><div class="illustration">${illustration(k)}
-    <div class="stat-badge">${icon('thermo')}<div><strong>${statParts[0]}</strong><span>${statParts[1]||L.statLabel}</span></div></div></div></div></div>`;
+    <div class="stat-badge">${icon(tp.icon)}<div><strong>${statParts[0]}</strong><span>${statParts[1]||L.statLabel}</span></div></div></div></div></div>`;
 }
 
 function cardHTML(k){
@@ -187,7 +188,7 @@ function cardHTML(k){
     <span class="topic-chip" style="background:${tp.soft};color:${tp.color};font-size:13px;padding:6px 12px">${icon(tp.icon)}${tp[lang]}</span>
     <h4>${k.title[lang]}</h4><p>${k.body[lang]}</p>
     <div class="kfoot"><span>${k.minutes} ${L.read}</span>${learned[k.id]?`<span style="color:var(--green);font-weight:700">✓ ${L.learnedOn}</span>`:''}
-    <span class="sp"><button class="icon-btn ${saved.includes(k.id)?'on':''}" data-save="${k.id}" title="${L.save}">${icon('bookmark')}</button></span></div></article>`;
+    <span class="sp"><button class="icon-btn ${saved.includes(k.id)?'on':''}" data-save="${k.id}" title="${saved.includes(k.id)?L.saved:L.save}">${icon('bookmark')}</button></span></div></article>`;
 }
 function bindCards(){
   document.querySelectorAll('[data-open]').forEach(c => c.onclick = e => {
@@ -203,8 +204,9 @@ function toggleSave(id){
 }
 function matches(k){
   if (!query) return true;
-  const q = query.toLowerCase();
-  return [k.title.vi,k.title.en,k.body.vi,k.body.en,TOPICS[k.topic].vi,TOPICS[k.topic].en].some(s => s.toLowerCase().includes(q));
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+  const q = norm(query);
+  return [k.title.vi,k.title.en,k.body.vi,k.body.en,k.extra.vi,k.extra.en,k.stat.vi,k.stat.en,TOPICS[k.topic].vi,TOPICS[k.topic].en].some(s => norm(s).includes(q));
 }
 
 function renderView(){
@@ -213,14 +215,19 @@ function renderView(){
     el.innerHTML = heroHTML();
     $('#saveBtn').onclick = () => toggleSave(currentId);
     $('#doneBtn').onclick = () => {
-      if (!(learned[currentId]||[]).includes(dateKey())){
+      if ((learned[currentId]||[]).includes(dateKey())){
+        learned[currentId] = learned[currentId].filter(d => d !== dateKey());
+        if (!learned[currentId].length) delete learned[currentId];
+      } else {
         learned[currentId] = [...(learned[currentId]||[]), dateKey()];
-        store.set('learned', learned); toast(L.toastDone);
+        toast(L.toastDone);
       }
+      store.set('learned', learned);
       render();
     };
     $('#shuffleBtn').onclick = () => {
-      let next; do { next = KNOWLEDGE[Math.floor(Math.random()*KNOWLEDGE.length)]; } while (next.id === currentId);
+      if (currentId !== dailyItem().id){ currentId = dailyItem().id; render(); return; }
+      let next; do { next = KNOWLEDGE[Math.floor(Math.random()*KNOWLEDGE.length)]; } while (next.topic === item().topic);
       currentId = next.id; overrides[dateKey()] = next.id; store.set('overrides', overrides);
       toast(L.toastShuffle); render();
     };
@@ -260,8 +267,11 @@ $('#langEn').onclick = () => { lang = 'en'; store.set('lang', lang); render(); }
 $('#langVi').onclick = () => { lang = 'vi'; store.set('lang', lang); render(); };
 $('#searchInput').addEventListener('input', e => {
   query = e.target.value.trim();
-  if (query && view === 'home'){ view = 'library'; }
+  if (query && view !== 'library' && view !== 'learned'){ view = 'library'; }
   render();
   const inp = $('#searchInput'); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
 });
 render();
+
+let _lastDay = dateKey();
+setInterval(() => { if (dateKey() !== _lastDay){ _lastDay = dateKey(); currentId = dailyItem().id; render(); } }, 30000);

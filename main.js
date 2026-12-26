@@ -9,8 +9,9 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
   });
   win.loadFile(path.join(__dirname, 'src', 'index.html'));
-  win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
-  if (process.env.DAILY_KNOWLEDGE_SCREENSHOT) {
+  win.webContents.setWindowOpenHandler(({ url }) => { if (url.startsWith('https://')) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', e => e.preventDefault());
+  if (!app.isPackaged && process.env.DAILY_KNOWLEDGE_SCREENSHOT) {
     win.webContents.once('did-finish-load', async () => {
       await new Promise(r => setTimeout(r, 900));
       const img = await win.webContents.capturePage();
