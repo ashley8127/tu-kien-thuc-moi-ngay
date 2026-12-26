@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:">
+<title>Mỗi ngày một kiến thức</title><link rel="stylesheet" href="styles.css"></head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo" id="logo"></div><div><strong id="brandTitle"></strong><span id="brandSub"></span></div></div>
+    <nav id="nav"></nav>
+    <div class="side-art" aria-hidden="true"><svg viewBox="0 0 200 140"><path d="M0 110 Q60 40 120 90 T200 80 V140 H0Z" fill="#e9dfc4"/><path d="M0 125 Q70 70 140 110 T200 105 V140 H0Z" fill="#dfe8c8"/><path d="M150 105 q4-28 22-38 M150 105 q-16-20-34-20 M150 105 q2-34-12-50" stroke="#7ba05b" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="176" cy="62" rx="12" ry="6" fill="#8fbc6e" transform="rotate(-30 176 62)"/><ellipse cx="112" cy="82" rx="12" ry="6" fill="#a8cc8a" transform="rotate(25 112 82)"/><ellipse cx="136" cy="50" rx="11" ry="6" fill="#7ba05b" transform="rotate(-55 136 50)"/></svg></div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <span class="globe" id="globeIcon"></span>
+      <div class="lang-pill"><button id="langEn">EN</button><button id="langVi">VI</button></div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div><div class="date-line" id="dateLine"></div><h1 id="pageTitle"></h1><p class="subtitle" id="pageSub"></p></div>
+      <label class="search"><span id="searchIcon"></span><input id="searchInput" type="search"></label>
+    </header>
+    <section id="view"></section>
+  </main>
+  <aside class="rightbar" id="rightbar"></aside>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script src="data.js"></script><script src="app.js"></script>
+</body></html>
