@@ -5,6 +5,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "main/**/*",
       "src/**/*",
       "assets/icon.png",
       "package.json"
@@ -23,7 +24,8 @@
         "zip"
       ],
       "signAndEditExecutable": false
-    }
+    },
+    "asar": false
   },
   "description": "Mỗi ngày một kiến thức — Daily Knowledge desktop app",
   "devDependencies": {
@@ -34,11 +36,12 @@
   "main": "main.js",
   "name": "tu-kien-thuc-moi-ngay",
   "scripts": {
-    "dist": "electron-builder --mac zip --arm64 --x64 --win zip --x64",
+    "dist": "node tools/build-release.js",
     "dist:mac": "electron-builder --mac zip --arm64 --x64",
     "dist:win": "electron-builder --win zip --x64",
     "start": "electron .",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "build:release": "node tools/build-release.js"
   },
-  "version": "0.2.0"
+  "version": "0.2.1"
 }
