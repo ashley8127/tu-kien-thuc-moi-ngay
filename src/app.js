@@ -354,7 +354,7 @@ function deepHTML(){
     <p class="deep-intro">${esc(k.body[lang])}</p>
     ${sections}${remember}${quizHTML}
     <div class="actions">
-      <button class="btn btn-primary ${isDone?'done':''}" id="deepDoneBtn" ${!isDone && !passed ? 'disabled' : ''}>${icon('checkCircle',2)}${isDone?L.doneAlready:L.done}</button>
+      <button class="btn btn-primary ${isDone?'done':''}" id="deepDoneBtn" ${isDone || !passed ? 'disabled' : ''}>${icon('checkCircle',2)}${isDone?L.doneAlready:L.done}</button>
       <button class="btn btn-ghost ${isSaved?'deep-saved':''}" id="deepSaveBtn">${icon('bookmark')}${isSaved?L.saved:L.save}</button></div>
     <p class="quiz-helper">${helper}</p>
     </article>`;
