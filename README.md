@@ -45,3 +45,16 @@ npm test
 **0.2** — 300 kiến thức / 10 lĩnh vực × 30, bài Đọc sâu + quiz 3 câu để đánh dấu đã học, song ngữ EN/VI. Bản gộp 0.2.1 thêm: cập nhật trong app (Cá nhân → Kiểm tra cập nhật, tải phần thay đổi từ GitHub Releases, Mac + Windows) và chuỗi học nâng cấp (kỷ lục chuỗi dài nhất, lịch tháng, 1 lượt đóng băng chuỗi/tháng).
 
 **0.1** — bản đầu tiên: kho 51 kiến thức song ngữ, random theo ngày, EN/VI, thư viện, chuỗi ngày học, Mac + Windows.
+
+## Từ điển Anh–Việt ngoại tuyến / Offline EN–VI dictionary
+
+Bản 0.3 kèm từ điển Anh–Việt ngoại tuyến (`src/dict.js`, bấm đúp một từ tiếng Anh để tra). Dữ liệu từ điển được phát hành theo giấy phép **CC BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0/) — giấy phép này áp dụng cho file dữ liệu từ điển, không áp dụng cho mã nguồn của app. Nguồn dữ liệu, xin cảm ơn:
+
+- **Wiktionary tiếng Việt** (vi.wiktionary.org) và các cộng tác viên: mục từ tiếng Anh với nghĩa tiếng Việt, phiên âm IPA và từ loại (CC BY-SA 4.0 / GFDL), lấy từ bản dump của Wikimedia (dumps.wikimedia.org/viwiktionary). Các mục từ đã được lọc, làm sạch mã wiki, rút gọn và sắp xếp lại nghĩa; một số mục được viết bổ sung thủ công (`tools/dict-supplements.tsv`).
+- **WordNet 3.0**, Copyright 2006 by Princeton University: định nghĩa tiếng Anh, dùng theo giấy phép WordNet (dùng/sao chép/sửa đổi/phân phối tự do với điều kiện giữ thông báo bản quyền này).
+- **CMU Pronouncing Dictionary**, Copyright (C) 1993-2015 Carnegie Mellon University: phiên âm bổ sung (chuyển từ ARPAbet sang IPA) cho những từ Wiktionary chưa có IPA, theo giấy phép kiểu BSD.
+- **FrequencyWords** (hermitdave, OpenSubtitles 2018 qua OPUS), CC BY-SA 4.0: bảng tần suất từ, chỉ dùng để chọn mục từ vừa dung lượng.
+
+Tạo lại từ điển: `python3 tools/build-dict.py`
+
+Version 0.3 bundles an offline English–Vietnamese dictionary (`src/dict.js`, double-click an English word to look it up). The dictionary data is licensed under **CC BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0/) — this covers the dictionary data file, not the app code. Sources, with thanks: Vietnamese Wiktionary contributors (English entries with Vietnamese meanings, IPA and part of speech; CC BY-SA 4.0 / GFDL, via the Wikimedia dump; entries filtered, cleaned of wiki markup, sense-trimmed and reordered, plus hand-written supplements in `tools/dict-supplements.tsv`); WordNet 3.0, Copyright 2006 by Princeton University (English definitions, used under the permissive WordNet licence with this notice retained); CMU Pronouncing Dictionary, Copyright (C) 1993-2015 Carnegie Mellon University (pronunciations converted from ARPAbet to IPA where Wiktionary had none, BSD-style licence); FrequencyWords by hermitdave (OpenSubtitles 2018 via OPUS, CC BY-SA 4.0, used only to rank/select entries). Regenerate with `python3 tools/build-dict.py`.
