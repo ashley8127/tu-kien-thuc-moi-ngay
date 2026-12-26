@@ -2,13 +2,17 @@
 
 ## ⬇️ Tải app / Download
 
-- **Mac Apple Silicon (M1/M2/M3/M4):** [Daily Knowledge 0.2 for Mac arm64](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.2.0/Daily.Knowledge-0.2.0-arm64-mac.zip)
-- **Mac Intel:** [Daily Knowledge 0.2 for Mac Intel](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.2.0/Daily.Knowledge-0.2.0-mac.zip)
-- **Windows:** [Daily Knowledge 0.2 for Windows](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.2.0/Daily.Knowledge-0.2.0-win.zip)
+- **Mac Apple Silicon (M1/M2/M3/M4):** [Daily Knowledge 0.2 for Mac arm64](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.2.1/Daily.Knowledge-0.2.1-arm64-mac.zip)
+- **Mac Intel:** [Daily Knowledge 0.2 for Mac Intel](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.2.1/Daily.Knowledge-0.2.1-mac.zip)
+- **Windows (cài đặt / installer):** [DailyKnowledge-0.2.1-win-x64.exe](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.2.1/DailyKnowledge-0.2.1-win-x64.exe)
+- **Windows (zip, không cần cài / portable):** [Daily Knowledge 0.2 for Windows](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.2.1/Daily.Knowledge-0.2.1-win.zip)
 - Tất cả bản phát hành / All releases: https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases
 
 > Mac: giải nén rồi kéo **Daily Knowledge.app** vào Applications. Lần đầu mở, nếu macOS chặn, bấm chuột phải vào app → **Open** → **Open**.
-> Windows: giải nén rồi chạy **Daily Knowledge.exe**.
+> Windows: chạy file **.exe** để cài (khuyên dùng — cập nhật trong app dùng bản này), hoặc giải nén bản **zip** rồi chạy **Daily Knowledge.exe**.
+>
+> **Cập nhật trong app:** từ bản 0.2 này, vào **Cá nhân → Kiểm tra cập nhật** để cập nhật ngay trong app (chỉ tải phần thay đổi, tiến độ được giữ nguyên). Nếu đang dùng bản 0.2 cũ không có nút này, hãy tải và cài bản mới nhất ở trên **một lần** — các lần sau app tự cập nhật được.
+> **In-app updates:** from this 0.2 build on, use **Profile → Check for updates** to update inside the app (only changed files download, progress is kept). If your 0.2 copy has no such button, install the latest download above **once** — after that the app updates itself.
 
 ![Demo](docs/demo-home-vi.png)
 
@@ -21,6 +25,7 @@ Mỗi ngày app tự random một kiến thức trong kho **300 mục** thuộc 
 - **Đọc sâu + quiz:** bấm **Đọc sâu** để đọc bài dài theo từng phần; trả lời đúng cả 3 câu quiz ở cuối bài để mở nút **Đánh dấu đã học**, giữ chuỗi ngày liên tiếp, lịch tuần và tiến độ /365.
 - **Thư viện:** xem toàn bộ kho kiến thức, lọc theo chủ đề, lưu lại mục yêu thích, tìm kiếm.
 - **Đã học:** xem lại mọi kiến thức đã mở khóa.
+- **Chuỗi học nâng cấp:** kỷ lục chuỗi dài nhất, lịch tháng ở trang Cá nhân, và **1 lượt đóng băng chuỗi mỗi tháng** — lỡ đúng 1 ngày giữa hai ngày đã học thì lượt đóng băng tự giữ chuỗi (lỡ 2 ngày liên tiếp vẫn đứt; sang tháng mới cấp lại, không cộng dồn).
 - Dữ liệu tiến độ và mục đã lưu nằm trên máy của bạn và được giữ qua các lần mở/cập nhật app.
 
 Every day the app picks one of **300 pieces** across **10 topics** (30 each: History, Science, Art, Language, Nature, Finance, Society & Culture, Technology, Literature, Body & Health). Each piece has a quick-read card, a sectioned **Read deeper** article (~3 minutes) and a **3-question quiz** at the end — answer all three correctly to mark it learned. Full English/Vietnamese toggle, streaks, weekly calendar, searchable library and saved items. Your progress stays on your machine.
@@ -33,10 +38,10 @@ npm start
 npm test
 ```
 
-Đóng gói / Package: `npm run dist:mac` · `npm run dist:win`
+Đóng gói / Package: `npm run dist` (Mac arm64+Intel, Windows zip+exe, manifest/delta cập nhật) · `npm run dist:mac` · `npm run dist:win`
 
 ## Phiên bản / Version
 
-**0.2** — 300 kiến thức / 10 lĩnh vực × 30, bài Đọc sâu + quiz 3 câu để đánh dấu đã học, song ngữ EN/VI.
+**0.2** — 300 kiến thức / 10 lĩnh vực × 30, bài Đọc sâu + quiz 3 câu để đánh dấu đã học, song ngữ EN/VI. Bản gộp 0.2.1 thêm: cập nhật trong app (Cá nhân → Kiểm tra cập nhật, tải phần thay đổi từ GitHub Releases, Mac + Windows) và chuỗi học nâng cấp (kỷ lục chuỗi dài nhất, lịch tháng, 1 lượt đóng băng chuỗi/tháng).
 
 **0.1** — bản đầu tiên: kho 51 kiến thức song ngữ, random theo ngày, EN/VI, thư viện, chuỗi ngày học, Mac + Windows.
