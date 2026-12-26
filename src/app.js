@@ -90,6 +90,8 @@ const I18N = {
     dictNotFound:w=>`Chưa tìm thấy “${w}” trong từ điển.`,
     dictNotFoundHint:'Từ điển hiện chỉ tra từ tiếng Anh — thử nhấp đúp một từ tiếng Anh khác nhé!',
     dictBaseForm:'dạng gốc',dictContext:'Câu chứa từ',dictClose:'Đóng',
+    dictLoading:'Đang tra từ điển…',dictOnlineNote:'Tra online · Wiktionary + dictionaryapi.dev',
+    dictOffline:'Không tra được — kiểm tra mạng rồi thử lại nhé',dictRetry:'Thử lại',
     vocabFrom:'Từ bài',vocabSavedOn:'Đã lưu',vocabDelete:'Xóa',vocabOpenSource:'Mở bài gốc'},
   en:{brand:'Daily',brandSub:'knowledge',home:'Home',library:'Library',learned:'Learned',profile:'Profile',
     title:'What will you <span class="hl">learn today?</span>',sub:'One new piece of knowledge a day — light, steady, memorable.',
@@ -148,6 +150,8 @@ const I18N = {
     dictNotFound:w=>`“${w}” is not in the dictionary yet.`,
     dictNotFoundHint:'The dictionary covers English words — try double-clicking another English word!',
     dictBaseForm:'base form',dictContext:'In context',dictClose:'Close',
+    dictLoading:'Looking it up…',dictOnlineNote:'Online lookup · Wiktionary + dictionaryapi.dev',
+    dictOffline:'Could not look it up — check your connection and try again',dictRetry:'Retry',
     vocabFrom:'From',vocabSavedOn:'Saved',vocabDelete:'Delete',vocabOpenSource:'Open the source piece'}
 };
 
@@ -192,8 +196,15 @@ if (window.dkDev && (window.dkDev.lang === 'vi' || window.dkDev.lang === 'en')){
 // notebook so screenshots are reproducible; never packaged.
 if (window.dkDev && (window.dkDev.seed === 'vocab' || window.dkDev.seed === 'dict')){
   const src = KNOWLEDGE[9];
+  const SEED_WORDS = {
+    painters: { lemma: 'painter', word: 'painters', ipa: '/ˈpeɪn.tɜː/', pos: 'n', vi: 'Thợ sơn, hoạ sĩ', en: 'An artist who paints pictures.' },
+    precious: { lemma: 'precious', word: 'precious', ipa: '/ˈprɛʃ.əs/', pos: 'adj', vi: 'Quý, quý giá', en: 'Of high value or worth.' },
+    pigment: { lemma: 'pigment', word: 'pigment', ipa: '/ˈpɪɡ.mənt/', pos: 'n', vi: 'Chất màu, chất nhuộm; sắc tố', en: 'Any color in plant or animal cells.' },
+    knowledge: { lemma: 'knowledge', word: 'knowledge', ipa: '/ˈnɒl.ɪdʒ/', pos: 'n', vi: 'Kiến thức, tri thức', en: 'The state of being aware or informed.' },
+    ultramarine: { lemma: 'ultramarine', word: 'ultramarine', ipa: '/ˌʌl.trə.məˈriːn/', pos: 'n', vi: 'Màu xanh lam đậm', en: 'A vivid blue pigment.' },
+  };
   const mk = (surface, context, daysAgo) => {
-    const r = DKVocab.lookup(DICT_EN_VI, surface);
+    const r = SEED_WORDS[surface];
     const d = new Date(); d.setDate(d.getDate() - daysAgo);
     return { lemma: r.lemma, word: r.word, ipa: r.ipa, pos: r.pos,
       vi: r.vi, en: r.en, context, sourceId: src.id,
@@ -633,8 +644,9 @@ function renderView(){
     const entryHTML = e => {
       const pos = DKVocab.posLabel(e.pos, lang);
       const srcTitle = e.sourceTitle && (e.sourceTitle[lang] || e.sourceTitle.en || e.sourceTitle.vi);
-      const hasSource = e.sourceId != null && KNOWLEDGE[e.sourceId];
-      return `<article class="vocab-card" data-vocab-lemma="${esc(e.lemma)}" ${hasSource?`data-vocab-source="${e.sourceId}"`:''}>
+      const sourceId = Number(e.sourceId);
+      const hasSource = e.sourceId != null && Number.isInteger(sourceId) && KNOWLEDGE[sourceId];
+      return `<article class="vocab-card" data-vocab-lemma="${esc(e.lemma)}" ${hasSource?`data-vocab-source="${sourceId}"`:''}>
         <div class="vocab-main">
           <div class="vocab-head"><strong>${esc(e.lemma)}</strong>
             ${e.word && e.word !== e.lemma ? `<span class="vocab-surface">${esc(e.word)} → ${esc(e.lemma)}</span>` : ''}
@@ -645,7 +657,7 @@ function renderView(){
           ${e.context ? `<p class="vocab-context">“${esc(e.context)}”</p>` : ''}
           <div class="vocab-meta">
             ${srcTitle ? (hasSource
-              ? `<span>${L.vocabFrom}: <button class="vocab-source" data-vocab-open="${e.sourceId}" title="${L.vocabOpenSource}">${esc(srcTitle)}</button></span>`
+              ? `<span>${L.vocabFrom}: <button class="vocab-source" data-vocab-open="${sourceId}" title="${L.vocabOpenSource}">${esc(srcTitle)}</button></span>`
               : `<span>${L.vocabFrom}: ${esc(srcTitle)}</span>`) : ''}
             ${e.savedAt ? `<span>${L.vocabSavedOn} ${fmtDate(e.savedAt)}</span>` : ''}
           </div>
@@ -746,9 +758,11 @@ function renderView(){
 /* ---- Dictionary popup + vocabulary save (0.3, Issue 7) ----
    Double-click an English word anywhere in the reading surfaces
    (home card, deep-read article, quiz, library/learned cards,
-   vocabulary notebook) to look it up offline in DICT_EN_VI
-   (src/dict.js) via DKVocab (src/vocab.js). */
-let dictPopState = null; // {result, context, sourceId, sourceTitle, x, y}
+   vocabulary notebook) to look it up online (vi.wiktionary.org
+   + api.dictionaryapi.dev) via DKVocab (src/vocab.js); results
+   are cached in localStorage, saved words work offline. */
+let dictPopState = null; // {status, result, rawWord, context, sourceId, sourceTitle, x, y}
+let dictLookupSeq = 0;
 function speakWord(word){
   try {
     if (!('speechSynthesis' in window) || !word) return;
@@ -763,6 +777,7 @@ function speakWord(word){
 }
 function closeDictPop(){
   dictPopState = null;
+  dictLookupSeq++;
   const pop = $('#dictPop');
   if (pop) pop.hidden = true;
 }
@@ -770,22 +785,28 @@ function renderDictPop(){
   const pop = $('#dictPop'), L = t(), s = dictPopState;
   if (!pop || !s) return;
   const r = s.result;
-  if (!r.found){
-    pop.innerHTML = `<div class="dict-head"><strong>${esc(r.word)}</strong>
-        <button class="icon-btn dict-close" id="dictCloseBtn" title="${L.dictClose}">${icon('x')}</button></div>
-      <p class="dict-notfound">${esc(L.dictNotFound(r.word))}</p>
+  const head = `<div class="dict-head"><strong>${esc(r.word)}</strong>
+      ${r.found && r.lemma !== r.word ? `<span class="dict-base">→ ${esc(r.lemma)} · ${L.dictBaseForm}</span>` : ''}
+      <button class="icon-btn dict-close" id="dictCloseBtn" title="${L.dictClose}">${icon('x')}</button></div>`;
+  if (s.status === 'loading'){
+    pop.innerHTML = head + `<p class="dict-hint">${L.dictLoading}</p>`;
+  } else if (s.status === 'error'){
+    pop.innerHTML = head + `<p class="dict-notfound">${L.dictOffline}</p>
+      <div class="dict-actions"><button class="btn btn-primary dict-btn" id="dictRetryBtn">${L.dictRetry}</button></div>`;
+    $('#dictRetryBtn').onclick = () => runDictLookup();
+  } else if (!r.found){
+    pop.innerHTML = head + `<p class="dict-notfound">${esc(L.dictNotFound(r.word))}</p>
       <p class="dict-hint">${L.dictNotFoundHint}</p>`;
   } else {
     const pos = DKVocab.posLabel(r.pos, lang);
     const already = DKVocab.hasEntry(vocab, r.lemma);
-    pop.innerHTML = `<div class="dict-head"><strong>${esc(r.word)}</strong>
-        ${r.lemma !== r.word ? `<span class="dict-base">→ ${esc(r.lemma)} · ${L.dictBaseForm}</span>` : ''}
-        <button class="icon-btn dict-close" id="dictCloseBtn" title="${L.dictClose}">${icon('x')}</button></div>
+    pop.innerHTML = head + `
       <div class="dict-meta">${r.ipa ? `<span class="dict-ipa">${esc(r.ipa)}</span>` : ''}
         ${pos ? `<span class="vocab-pos">${pos}</span>` : ''}</div>
-      <p class="dict-vi">${esc(r.vi)}</p>
+      ${r.vi ? `<p class="dict-vi">${esc(r.vi)}</p>` : ''}
       ${r.en ? `<p class="dict-en">${esc(r.en)}</p>` : ''}
       ${s.context ? `<div class="dict-context"><span>${L.dictContext}</span><p>“${esc(s.context)}”</p></div>` : ''}
+      <p class="dict-hint">${L.dictOnlineNote}</p>
       <div class="dict-actions">
         <button class="btn btn-ghost dict-btn" id="dictListenBtn">${icon('volume')}${L.listen}</button>
         <button class="btn ${already?'btn-ghost dict-saved':'btn-primary'} dict-btn" id="dictSaveBtn">${icon(already?'check':'notebook')}${already?L.savedWord:L.saveWord}</button>
@@ -815,11 +836,31 @@ function renderDictPop(){
   top = Math.min(Math.max(pad, top), window.innerHeight - h - pad);
   pop.style.left = left + 'px'; pop.style.top = top + 'px';
 }
-function openDictPop(result, context, source, x, y){
-  dictPopState = { result, context: context || '',
+async function runDictLookup(){
+  const s = dictPopState;
+  if (!s) return;
+  const seq = ++dictLookupSeq;
+  s.status = 'loading';
+  renderDictPop();
+  const cache = store.get('dict_cache', {});
+  const result = await DKVocab.lookupOnline(s.rawWord, {
+    fetch: window.fetch.bind(window),
+    cacheGet: lemma => cache[lemma] || null,
+    cacheSet: (lemma, entry) => { cache[lemma] = entry; store.set('dict_cache', cache); },
+  });
+  if (!dictPopState || seq !== dictLookupSeq) return; // closed/superseded
+  s.result = result;
+  s.status = result.error ? 'error' : 'done';
+  renderDictPop();
+}
+function openDictPop(rawWord, context, source, x, y){
+  const word = DKVocab.normalise(rawWord);
+  dictPopState = { status: 'loading',
+    result: { found: false, word, lemma: null, ipa: '', pos: '', vi: '', en: '' },
+    rawWord, context: context || '',
     sourceId: source ? source.id : null,
     sourceTitle: source ? source.title : null, x, y };
-  renderDictPop();
+  runDictLookup();
 }
 function contextSentence(sel, target, surface){
   let text = '';
@@ -867,9 +908,7 @@ document.addEventListener('dblclick', e => {
   const word = DKVocab.normalise(raw);
   if (!word) return; // numbers/punctuation/empty: no popup
   clearTimeout(cardClickTimer);
-  const dict = (typeof DICT_EN_VI !== 'undefined') ? DICT_EN_VI : {};
-  const result = DKVocab.lookup(dict, raw);
-  openDictPop(result, contextSentence(sel, target, result.word || word),
+  openDictPop(raw, contextSentence(sel, target, word),
     sourceForEvent(target), e.clientX, e.clientY);
 });
 document.addEventListener('keydown', e => {
@@ -882,6 +921,7 @@ $('.main').addEventListener('scroll', () => { if (dictPopState) closeDictPop(); 
 $('#rightbar').addEventListener('scroll', () => { if (dictPopState) closeDictPop(); });
 
 function render(){
+  clearTimeout(cardClickTimer); cardClickTimer = null;
   const main = $('.main'), scroll = main ? main.scrollTop : 0;
   renderChrome(); renderView(); renderRight();
   if (main) main.scrollTop = scroll; // keep place on lang toggle / save / learned re-renders
@@ -907,7 +947,7 @@ if (window.dkDev && window.dkDev.seed === 'dict'){
   // Screenshot: popup for "painters" (lemma painter) over the
   // ultramarine deep-read, context sentence in the UI language.
   const k = KNOWLEDGE[9];
-  openDictPop(DKVocab.lookup(DICT_EN_VI, lang === 'vi' ? 'ultramarine' : 'painters'),
+  openDictPop(lang === 'vi' ? 'ultramarine' : 'painters',
     lang === 'vi'
       ? 'Thời Phục Hưng, màu xanh ultramarine làm từ đá lapis lazuli nhập từ Afghanistan, đắt hơn cả vàng.'
       : 'Painters reserved it for the most important details, such as the Virgin Mary’s robe.',

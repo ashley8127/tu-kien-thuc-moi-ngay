@@ -2,34 +2,11 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const V = require('../src/vocab.js');
-const { DICT_EN_VI: STUB } = require('../src/dict.js');
-
-// Fixture dictionary in the DICT_EN_VI contract shape:
-// lemma -> [ipa, posCode, viMeaning, enDefinition]
-const DICT = {
-  painter: ['/ˈpeɪntər/', 'n', 'họa sĩ', 'a person who paints'],
-  reserve: ['/rɪˈzɜːrv/', 'v', 'dành riêng', 'to keep for a special purpose'],
-  study: ['/ˈstʌdi/', 'v', 'học', 'to learn about a subject'],
-  run: ['/rʌn/', 'v', 'chạy', 'to move fast on your feet'],
-  big: ['/bɪɡ/', 'adj', 'to, lớn', 'large in size'],
-  child: ['/tʃaɪld/', 'n', 'đứa trẻ', 'a young human'],
-  go: ['/ɡəʊ/', 'v', 'đi', 'to move to another place'],
-  good: ['/ɡʊd/', 'adj', 'tốt', 'of high quality'],
-  watch: ['/wɒtʃ/', 'v', 'xem', 'to look at for a while'],
-  make: ['/meɪk/', 'v', 'làm', 'to create'],
-  stop: ['/stɒp/', 'v', 'dừng lại', 'to finish moving'],
-  happy: ['/ˈhæpi/', 'adj', 'vui vẻ', 'feeling pleased'],
-  large: ['/lɑːrdʒ/', 'adj', 'lớn', 'big in size'],
-  quick: ['/kwɪk/', 'adj', 'nhanh', 'done in a short time'],
-  life: ['/laɪf/', 'n', 'cuộc sống', 'the state of being alive'],
-  glass: ['/ɡlɑːs/', 'n', 'thủy tinh', 'a hard transparent material'],
-  knowledge: ['/ˈnɒlɪdʒ/', 'n', 'kiến thức', 'what you have learned'],
-};
 
 test('normalise strips punctuation/case/quotes, drops possessive', () => {
   assert.equal(V.normalise('Painters,'), 'painters');
   assert.equal(V.normalise('  “Ultramarine” '), 'ultramarine');
-  assert.equal(V.normalise("(reserved)"), 'reserved');
+  assert.equal(V.normalise('(reserved)'), 'reserved');
   assert.equal(V.normalise('Mary’s'), 'mary');
   assert.equal(V.normalise("painter's"), 'painter');
   assert.equal(V.normalise('well-known'), 'well-known');
@@ -40,54 +17,196 @@ test('normalise strips punctuation/case/quotes, drops possessive', () => {
   assert.equal(V.normalise(undefined), '');
 });
 
-test('lemma cases from the spec resolve to base forms', () => {
+test('lemma candidates: spec cases resolve to base forms first', () => {
   const cases = [
-    ['painters', 'painter'],   // plural -s
-    ['reserved', 'reserve'],   // -ed with e-restore
-    ['studies', 'study'],      // -ies -> -y
-    ['running', 'run'],        // -ing undoubling
-    ['bigger', 'big'],         // -er undoubling
-    ['children', 'child'],     // irregular
-    ['went', 'go'],            // irregular
-    ['better', 'good'],        // irregular comparative
+    ['painters', 'painter'], ['reserved', 'reserve'],
+    ['studies', 'study'], ['running', 'run'], ['bigger', 'big'],
+    ['children', 'child'], ['went', 'go'], ['watches', 'watch'],
+    ['making', 'make'], ['stopped', 'stop'], ['happier', 'happy'],
+    ['largest', 'large'], ['quickly', 'quick'], ['studied', 'study'],
+    ['hoped', 'hope'], ['noted', 'note'],
   ];
   for (const [surface, lemma] of cases) {
-    const r = V.lookup(DICT, surface);
+    const cands = V.lemmaCandidates(surface);
+    assert.equal(cands[0], surface, surface);
+    assert.ok(cands.slice(1, 5).includes(lemma),
+      `${surface}: ${lemma} not in ${cands.join(',')}`);
+    // the true lemma must precede any shorter trap stem
+    assert.ok(cands.indexOf(lemma) <= 3, `${surface}: ${cands.join(',')}`);
+  }
+});
+
+test('lemma ordering beats trap stems (reviewer blockers)', () => {
+  const cases = [
+    ['changes', 'change', 'chang'], ['names', 'name', 'nam'],
+    ['notes', 'note', 'not'], ['ones', 'one', 'on'],
+    ['tones', 'tone', 'ton'], ['games', 'game', 'gam'],
+    ['uses', 'use', 'us'], ['sees', 'see', 'se'],
+    ['cares', 'care', 'car'], ['gives', 'give', 'gif'],
+    ['using', 'use', 'us'], ['naming', 'name', 'nam'],
+    ['noting', 'note', 'not'], ['hoping', 'hope', 'hop'],
+    ['hoped', 'hope', 'hop'], ['noted', 'note', 'not'],
+  ];
+  for (const [surface, lemma, trap] of cases) {
+    const cands = V.lemmaCandidates(surface);
+    assert.ok(cands.indexOf(lemma) > 0, `${surface}: ${cands.join(',')}`);
+    assert.ok(cands.indexOf(lemma) < cands.indexOf(trap) || !cands.includes(trap),
+      `${surface}: ${lemma} must precede ${trap} in ${cands.join(',')}`);
+  }
+});
+
+test('irregular/contraction map synced from build tool', () => {
+  const cases = [
+    ['born', 'bear'], ['taught', 'teach'], ['bound', 'bind'],
+    ['lent', 'lend'], ['swept', 'sweep'], ['dug', 'dig'],
+    ['hid', 'hide'], ['laid', 'lay'], ['fed', 'feed'],
+    ['caught', 'catch'], ['bore', 'bear'], ["doesn't", 'do'],
+    ["can't", 'can'], ['quizzes', 'quiz'],
+    ['fishermen', 'fisherman'], ['nuclei', 'nucleus'],
+    ['got', 'get'], ['gotten', 'get'], ['forgot', 'forget'],
+    ['mistaken', 'mistake'], ['arose', 'arise'], ['hindus', 'hindu'],
+  ];
+  for (const [surface, lemma] of cases) {
+    assert.ok(V.lemmaCandidates(surface).slice(0, 4).includes(lemma),
+      `${surface} -> ${lemma}: ${V.lemmaCandidates(surface).join(',')}`);
+  }
+  assert.ok(V.lemmaCandidates('e-books').slice(0, 4).includes('book'));
+});
+
+// Stub online sources: every word in `entries` has a VI Wiktionary
+// extract; everything else is missing there and 404s on the EN API.
+function stubFetch(entries) {
+  return async url => {
+    const word = decodeURIComponent(url.split(/titles=|\/en\//).pop());
+    if (url.includes('wiktionary')) {
+      const page = entries[word]
+        ? { extract: `\n== Tiếng Anh ==\n\n=== Danh từ ===\n${word}\n\nNghĩa của ${word}.\n` }
+        : { missing: '' };
+      return { ok: true, status: 200,
+        json: async () => ({ query: { pages: { 1: page } } }) };
+    }
+    return { ok: false, status: 404, json: async () => ({}) };
+  };
+}
+
+test('lookupOnline picks the real lemma over trap entries', async () => {
+  const traps = ['not', 'nam', 'us', 'gam', 'car', 'gif', 'se', 'on', 'ton', 'chang', 'hop'];
+  const real = ['change', 'name', 'note', 'one', 'tone', 'game', 'use',
+    'see', 'care', 'give', 'hope', 'painter', 'study', 'run', 'big',
+    'child', 'go', 'bear', 'do', 'can', 'quiz', 'book', 'hindu'];
+  const entries = Object.fromEntries([...traps, ...real].map(w => [w, true]));
+  const cases = [
+    ['changes', 'change'], ['names', 'name'], ['notes', 'note'],
+    ['ones', 'one'], ['uses', 'use'], ['gives', 'give'],
+    ['using', 'use'], ['naming', 'name'], ['noting', 'note'],
+    ['hoping', 'hope'], ['painters', 'painter'], ['studies', 'study'],
+    ['running', 'run'], ['bigger', 'big'], ['children', 'child'],
+    ['went', 'go'], ['born', 'bear'], ["doesn't", 'do'],
+    ["can't", 'can'], ['quizzes', 'quiz'], ['e-books', 'book'],
+    ['hindus', 'hindu'],
+  ];
+  for (const [surface, lemma] of cases) {
+    const r = await V.lookupOnline(surface, { fetch: stubFetch(entries) });
     assert.equal(r.found, true, surface);
     assert.equal(r.lemma, lemma, surface);
-    assert.equal(r.word, surface, surface);
+    assert.equal(r.vi, `Nghĩa của ${lemma}`, surface);
   }
 });
 
-test('more endings: -es, -ing e-restore, -ed undouble, -ier, -ly, -ves', () => {
-  const cases = [
-    ['watches', 'watch'], ['making', 'make'], ['stopped', 'stop'],
-    ['happier', 'happy'], ['largest', 'large'], ['quickly', 'quick'],
-    ['lives', 'life'], ['studied', 'study'],
-  ];
-  for (const [surface, lemma] of cases) {
-    assert.equal(V.lookup(DICT, surface).lemma, lemma, surface);
-  }
-  // -ss is never stripped as a plural: exact entry wins
-  assert.equal(V.lookup(DICT, 'glass').lemma, 'glass');
-  // exact hit beats a derived candidate
-  const withBetter = { ...DICT, better: ['/ˈbetər/', 'adj', 'tốt hơn', 'comparative of good'] };
-  assert.equal(V.lookup(withBetter, 'better').lemma, 'better');
+test('lookupOnline: cache hit is instant/offline, miss is cached', async () => {
+  let fetches = 0;
+  const counting = async (...a) => { fetches++; return stubFetch({ pigment: true })(...a); };
+  const cache = {};
+  const deps = { fetch: counting,
+    cacheGet: k => cache[k] || null,
+    cacheSet: (k, v) => { cache[k] = v; } };
+  const first = await V.lookupOnline('pigment', deps);
+  assert.equal(first.found, true);
+  assert.equal(first.cached, false);
+  assert.ok(cache.pigment && cache.pigment.vi && cache.pigment.ts);
+  const before = fetches;
+  const second = await V.lookupOnline('pigments', deps);
+  assert.equal(second.lemma, 'pigment');
+  assert.equal(second.cached, true);
+  // surface 'pigments' is queried, then cached lemma hits w/o fetch
+  assert.ok(fetches - before <= 2);
 });
 
-test('lookup returns ipa/pos/vi/en; not-found and Vietnamese are friendly misses', () => {
-  const r = V.lookup(DICT, 'Knowledge.');
-  assert.deepEqual(r, {
-    found: true, word: 'knowledge', lemma: 'knowledge',
-    ipa: '/ˈnɒlɪdʒ/', pos: 'n', vi: 'kiến thức', en: 'what you have learned',
+test('lookupOnline: offline vs not-found are distinct', async () => {
+  const offline = await V.lookupOnline('pigment', {
+    fetch: async () => { throw new Error('network down'); } });
+  assert.equal(offline.found, false);
+  assert.equal(offline.error, 'offline');
+  const missing = await V.lookupOnline('zzzzqq', { fetch: stubFetch({}) });
+  assert.equal(missing.found, false);
+  assert.equal(missing.error, null);
+  const viet = await V.lookupOnline('kiến', { fetch: stubFetch({}) });
+  assert.equal(viet.found, false);
+  assert.equal(viet.word, 'kiến');
+});
+
+const PIGMENT_EXTRACT = `
+== Tiếng Anh ==
+
+
+=== Cách phát âm ===
+IPA: /ˈpɪɡ.mənt/
+
+
+=== Danh từ ===
+pigment  /ˈpɪɡ.mənt/
+
+Chất màu, chất nhuộm.
+(Sinh vật học) Chất sắc, sắc tố (của tế bào).
+
+
+=== Tham khảo ===
+Hồ Ngọc Đức (biên tập) (2003), Việt–Việt[1] (DICT)
+
+
+== Tiếng Pháp ==
+
+=== Danh từ ===
+
+pigment gđ /piɡ.mɑ̃/
+
+Chất màu (để chế sơn... ).
+`;
+
+test('parseViWiktionary: pigment extract (recorded shape)', () => {
+  assert.deepEqual(V.parseViWiktionary(PIGMENT_EXTRACT), {
+    ipa: '/ˈpɪɡ.mənt/', posCode: 'n',
+    vi: 'Chất màu, chất nhuộm; Chất sắc, sắc tố (của tế bào)',
   });
-  for (const w of ['kiến', 'thức', 'zzzzqq', '465', '', null]) {
-    const miss = V.lookup(DICT, w);
-    assert.equal(miss.found, false, String(w));
-    assert.equal(miss.lemma, null, String(w));
-  }
-  assert.equal(V.lookup(DICT, 'kiến').word, 'kiến');
-  assert.equal(V.lookup(null, 'knowledge').found, false);
+  // inflection-only entry -> null so lookup falls to the lemma
+  assert.equal(V.parseViWiktionary(
+    '\n== Tiếng Anh ==\n\n=== Danh từ ===\npainters\n\nSố nhiều của painter.\n'), null);
+  // no English section / junk -> null
+  assert.equal(V.parseViWiktionary('\n== Tiếng Pháp ==\n\n=== Danh từ ===\nx\n\nNghĩa.\n'), null);
+  assert.equal(V.parseViWiktionary(''), null);
+  assert.equal(V.parseViWiktionary(null), null);
+  // usage examples are skipped, senses capped at 3
+  const change = V.parseViWiktionary(`\n== Tiếng Anh ==\n\n=== Cách phát âm ===\nIPA(ghi chú): /tʃeɪndʒ/\n\n=== Danh từ ===\nchange  /ˈtʃeɪndʒ/\n\nSự thay đổi.\nto undergo a change — thay đổi\nTiền lẻ.\nTrăng non.\nNghĩa thứ tư.\n`);
+  assert.equal(change.ipa, '/tʃeɪndʒ/');
+  assert.equal(change.vi, 'Sự thay đổi; Tiền lẻ; Trăng non');
+});
+
+test('parseDictionaryApi: definition, IPA, POS, audio', () => {
+  const json = [{
+    word: 'pigment', phonetic: '/ˈpɪɡ.mənt/',
+    phonetics: [{ text: '/ˈpɪɡ.mənt/',
+      audio: 'https://api.dictionaryapi.dev/media/pronunciations/en/pigment-uk.mp3' }],
+    meanings: [{ partOfSpeech: 'noun', definitions: [
+      { definition: 'Any color in plant or animal cells' }] }],
+  }];
+  assert.deepEqual(V.parseDictionaryApi(json), {
+    ipa: '/ˈpɪɡ.mənt/', posCode: 'n',
+    en: 'Any color in plant or animal cells',
+    audio: 'https://api.dictionaryapi.dev/media/pronunciations/en/pigment-uk.mp3',
+  });
+  assert.equal(V.parseDictionaryApi({ title: 'No Definitions Found' }), null);
+  assert.equal(V.parseDictionaryApi([]), null);
+  assert.equal(V.parseDictionaryApi(null), null);
 });
 
 test('posLabel covers every contract code in VI and EN', () => {
@@ -99,21 +218,6 @@ test('posLabel covers every contract code in VI and EN', () => {
   assert.equal(V.posLabel('v', 'en'), 'verb');
   assert.equal(V.posLabel('', 'vi'), '');
   assert.equal(V.posLabel('bogus', 'en'), '');
-});
-
-test('bundled dictionary honours the contract and has the demo words', () => {
-  for (const w of ['ultramarine', 'pigment', 'precious', 'painter', 'reserve', 'knowledge']) {
-    assert.ok(Array.isArray(STUB[w]), w);
-    assert.equal(STUB[w].length, 4, w);
-  }
-  const codes = new Set(['n', 'v', 'adj', 'adv', 'prep', 'pron', 'conj', 'det', 'aux', 'interj', 'num', '']);
-  for (const [lemma, entry] of Object.entries(STUB)) {
-    assert.equal(lemma, lemma.toLowerCase(), lemma);
-    assert.ok(codes.has(entry[1]), `${lemma}: ${entry[1]}`);
-    assert.ok(entry[2], lemma); // EN definition may be empty for some entries
-  }
-  assert.equal(V.lookup(STUB, 'painters').lemma, 'painter');
-  assert.ok(['reserve', 'reserved'].includes(V.lookup(STUB, 'reserved').lemma)); // exact entry wins if present
 });
 
 const entry = (lemma, extra = {}) => ({

@@ -26,10 +26,10 @@ Mỗi ngày app tự random một kiến thức trong kho **300 mục** thuộc 
 - **Thư viện:** xem toàn bộ kho kiến thức, lọc theo chủ đề, lưu lại mục yêu thích, tìm kiếm.
 - **Đã học:** xem lại mọi kiến thức đã mở khóa.
 - **Chuỗi học nâng cấp:** kỷ lục chuỗi dài nhất, lịch tháng ở trang Cá nhân, và **1 lượt đóng băng chuỗi mỗi tháng** — lỡ đúng 1 ngày giữa hai ngày đã học thì lượt đóng băng tự giữ chuỗi (lỡ 2 ngày liên tiếp vẫn đứt; sang tháng mới cấp lại, không cộng dồn).
-- **Từ điển + Sổ từ vựng:** nhấp đúp một từ tiếng Anh bất cứ đâu khi đọc (thẻ hôm nay, bài Đọc sâu, quiz, Thư viện) để xem phiên âm, loại từ, nghĩa tiếng Việt, định nghĩa tiếng Anh và nghe phát âm; lưu từ vào **Sổ từ vựng** kèm câu chứa từ và bài gốc để ôn lại. Tra từ hoàn toàn offline.
+- **Từ điển + Sổ từ vựng:** nhấp đúp một từ tiếng Anh bất cứ đâu khi đọc (thẻ hôm nay, bài Đọc sâu, quiz, Thư viện) để xem phiên âm, loại từ, nghĩa tiếng Việt, định nghĩa tiếng Anh và nghe phát âm; lưu từ vào **Sổ từ vựng** kèm câu chứa từ và bài gốc để ôn lại. Tra từ online (cần mạng); từ đã tra được lưu đệm và sổ từ vựng dùng offline.
 - Dữ liệu tiến độ, mục đã lưu và sổ từ vựng nằm trên máy của bạn và được giữ qua các lần mở/cập nhật app.
 
-Every day the app picks one of **300 pieces** across **10 topics** (30 each: History, Science, Art, Language, Nature, Finance, Society & Culture, Technology, Literature, Body & Health). Each piece has a quick-read card, a sectioned **Read deeper** article (~3 minutes) and a **3-question quiz** at the end — answer all three correctly to mark it learned. Double-click any English word while reading for an offline dictionary popup (IPA, part of speech, Vietnamese meaning, English definition, listen) and save it to your **Vocabulary notebook** with its context sentence and source piece. Full English/Vietnamese toggle, streaks, weekly calendar, searchable library and saved items. Your progress stays on your machine.
+Every day the app picks one of **300 pieces** across **10 topics** (30 each: History, Science, Art, Language, Nature, Finance, Society & Culture, Technology, Literature, Body & Health). Each piece has a quick-read card, a sectioned **Read deeper** article (~3 minutes) and a **3-question quiz** at the end — answer all three correctly to mark it learned. Double-click any English word while reading for an online dictionary popup (internet needed; lookups are cached and the notebook works offline) (IPA, part of speech, Vietnamese meaning, English definition, listen) and save it to your **Vocabulary notebook** with its context sentence and source piece. Full English/Vietnamese toggle, streaks, weekly calendar, searchable library and saved items. Your progress stays on your machine.
 
 
 ## Chạy từ mã nguồn / Run from source
@@ -44,21 +44,19 @@ npm test
 
 ## Phiên bản / Version
 
-**0.3** — từ điển Anh–Việt offline: nhấp đúp một từ khi đọc để tra phiên âm/loại từ/nghĩa và nghe phát âm, lưu vào Sổ từ vựng kèm câu chứa từ + bài gốc, tìm kiếm trong sổ.
+**0.3** — từ điển Anh–Việt online: nhấp đúp một từ khi đọc để tra phiên âm/loại từ/nghĩa và nghe phát âm, lưu vào Sổ từ vựng kèm câu chứa từ + bài gốc, tìm kiếm trong sổ.
 
 **0.2** — 300 kiến thức / 10 lĩnh vực × 30, bài Đọc sâu + quiz 3 câu để đánh dấu đã học, song ngữ EN/VI. Bản gộp 0.2.1 thêm: cập nhật trong app (Cá nhân → Kiểm tra cập nhật, tải phần thay đổi từ GitHub Releases, Mac + Windows) và chuỗi học nâng cấp (kỷ lục chuỗi dài nhất, lịch tháng, 1 lượt đóng băng chuỗi/tháng).
 
 **0.1** — bản đầu tiên: kho 51 kiến thức song ngữ, random theo ngày, EN/VI, thư viện, chuỗi ngày học, Mac + Windows.
 
-## Từ điển Anh–Việt ngoại tuyến / Offline EN–VI dictionary
+## Từ điển Anh–Việt online / Online EN–VI dictionary
 
-Bản 0.3 kèm từ điển Anh–Việt ngoại tuyến (`src/dict.js`, bấm đúp một từ tiếng Anh để tra). Dữ liệu từ điển được phát hành theo giấy phép **CC BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0/) — giấy phép này áp dụng cho file dữ liệu từ điển, không áp dụng cho mã nguồn của app. Nguồn dữ liệu, xin cảm ơn:
+Bản 0.3 tra từ điển **online** (bấm đúp một từ tiếng Anh khi đọc; cần kết nối mạng, app không kèm dữ liệu từ điển đóng gói). Nguồn tra cứu, xin cảm ơn:
 
-- **Wiktionary tiếng Việt** (vi.wiktionary.org) và các cộng tác viên: mục từ tiếng Anh với nghĩa tiếng Việt, phiên âm IPA và từ loại (CC BY-SA 4.0 / GFDL), lấy từ bản dump của Wikimedia (dumps.wikimedia.org/viwiktionary). Các mục từ đã được lọc, làm sạch mã wiki, rút gọn và sắp xếp lại nghĩa; một số mục được viết bổ sung thủ công (`tools/dict-supplements.tsv`).
-- **WordNet 3.0**, Copyright 2006 by Princeton University: định nghĩa tiếng Anh, dùng theo giấy phép WordNet (dùng/sao chép/sửa đổi/phân phối tự do với điều kiện giữ thông báo bản quyền này).
-- **CMU Pronouncing Dictionary**, Copyright (C) 1993-2015 Carnegie Mellon University: phiên âm bổ sung (chuyển từ ARPAbet sang IPA) cho những từ Wiktionary chưa có IPA, theo giấy phép kiểu BSD.
-- **FrequencyWords** (hermitdave, OpenSubtitles 2018 qua OPUS), CC BY-SA 4.0: bảng tần suất từ, chỉ dùng để chọn mục từ vừa dung lượng.
+- **Wiktionary tiếng Việt** (vi.wiktionary.org) và các cộng tác viên: nghĩa tiếng Việt, phiên âm IPA và từ loại, qua API của Wikimedia.
+- **Free Dictionary API** (api.dictionaryapi.dev): định nghĩa tiếng Anh, phiên âm và âm thanh phát âm.
 
-Tạo lại từ điển: `python3 tools/build-dict.py`
+Từ đã tra được lưu đệm trên máy (tra lại tức thì, kể cả khi mất mạng) và từ đã lưu vào **Sổ từ vựng** dùng hoàn toàn offline.
 
-Version 0.3 bundles an offline English–Vietnamese dictionary (`src/dict.js`, double-click an English word to look it up). The dictionary data is licensed under **CC BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0/) — this covers the dictionary data file, not the app code. Sources, with thanks: Vietnamese Wiktionary contributors (English entries with Vietnamese meanings, IPA and part of speech; CC BY-SA 4.0 / GFDL, via the Wikimedia dump; entries filtered, cleaned of wiki markup, sense-trimmed and reordered, plus hand-written supplements in `tools/dict-supplements.tsv`); WordNet 3.0, Copyright 2006 by Princeton University (English definitions, used under the permissive WordNet licence with this notice retained); CMU Pronouncing Dictionary, Copyright (C) 1993-2015 Carnegie Mellon University (pronunciations converted from ARPAbet to IPA where Wiktionary had none, BSD-style licence); FrequencyWords by hermitdave (OpenSubtitles 2018 via OPUS, CC BY-SA 4.0, used only to rank/select entries). Regenerate with `python3 tools/build-dict.py`.
+Version 0.3 looks words up **online** (double-click an English word while reading; an internet connection is needed and no dictionary data is bundled with the app). Sources, with thanks: Vietnamese Wiktionary contributors (vi.wiktionary.org — Vietnamese meanings, IPA and part of speech, via the Wikimedia API) and the Free Dictionary API (api.dictionaryapi.dev — English definitions, IPA and pronunciation audio). Looked-up words are cached on your machine (instant repeat lookups, even offline) and words saved to the **Vocabulary notebook** work fully offline.
