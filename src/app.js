@@ -28,6 +28,7 @@ const ICONS = {
   heart:'<path d="M12 20.5C6 16 3.5 12.8 3.5 9.6 3.5 6.8 5.6 5 8 5c1.7 0 3.2.9 4 2.3C12.8 5.9 14.3 5 16 5c2.4 0 4.5 1.8 4.5 4.6 0 3.2-2.5 6.4-8.5 10.9z"/><path d="M6.5 12h2.8l1.4-2.8 2 4.8 1.4-2h3.4"/>',
   notebook:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18M12.5 8h4M12.5 12h4M12.5 16h2.5"/>',
   volume:'<path d="M4 10v4h3.5L12 18V6L7.5 10H4z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/>',
+  download:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
   trash:'<path d="M4 7h16M9.5 7V4h5v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>',
   x:'<path d="m6 6 12 12M18 6 6 18"/>'
 };
@@ -92,7 +93,19 @@ const I18N = {
     dictBaseForm:'dạng gốc',dictContext:'Câu chứa từ',dictClose:'Đóng',
     dictLoading:'Đang tra từ điển…',dictOnlineNote:'Tra online · Wiktionary + dictionaryapi.dev',
     dictOffline:'Không tra được — kiểm tra mạng rồi thử lại nhé',dictRetry:'Thử lại',
-    vocabFrom:'Từ bài',vocabSavedOn:'Đã lưu',vocabDelete:'Xóa',vocabOpenSource:'Mở bài gốc'},
+    vocabFrom:'Từ bài',vocabSavedOn:'Đã lưu',vocabDelete:'Xóa',vocabOpenSource:'Mở bài gốc',
+    exportCozy:'Export cho CozyInk',
+    exportSub:'Tạo thẻ flashcard từ sổ từ vựng để dán vào phần tạo bộ thẻ thủ công của CozyInk.',
+    exportAll:n=>`Tất cả từ (${n})`,exportBySource:'Theo bài gốc',exportPick:'Chọn từng từ',
+    exportNoSource:'Không có bài gốc',exportSelectAll:'Chọn tất cả',exportSelectNone:'Bỏ chọn hết',
+    exportPreview:n=>`Xem trước · ${n} thẻ`,
+    exportEmpty:'Chưa chọn từ nào để export.',
+    exportSkipped:n=>`${n} từ bị bỏ qua vì chưa có nghĩa tiếng Việt.`,
+    exportSanitized:n=>`${n} từ đã được chỉnh dòng từ (bỏ dấu hai chấm, bỏ khoảng trắng quanh gạch nối) để CozyInk đọc đúng.`,
+    exportOverCap:'CozyInk nhận tối đa 100 thẻ/lần — hãy chọn tối đa 100 từ.',
+    exportCopy:'Sao chép',exportCopied:'Đã sao chép ✓',exportDownload:'Tải file .txt',
+    toastExportCopied:'Đã sao chép nội dung export — dán vào CozyInk nhé!',
+    toastExportSaved:'Đã lưu file export.',exportSaveError:'Chưa lưu được file. Thử lại nhé!'},
   en:{brand:'Daily',brandSub:'knowledge',home:'Home',library:'Library',learned:'Learned',profile:'Profile',
     title:'What will you <span class="hl">learn today?</span>',sub:'One new piece of knowledge a day — light, steady, memorable.',
     search:'Search knowledge...',today:"TODAY'S KNOWLEDGE",read:'min read',easy:'Easy level',save:'Save to Library',saved:'Saved',
@@ -152,7 +165,19 @@ const I18N = {
     dictBaseForm:'base form',dictContext:'In context',dictClose:'Close',
     dictLoading:'Looking it up…',dictOnlineNote:'Online lookup · Wiktionary + dictionaryapi.dev',
     dictOffline:'Could not look it up — check your connection and try again',dictRetry:'Retry',
-    vocabFrom:'From',vocabSavedOn:'Saved',vocabDelete:'Delete',vocabOpenSource:'Open the source piece'}
+    vocabFrom:'From',vocabSavedOn:'Saved',vocabDelete:'Delete',vocabOpenSource:'Open the source piece',
+    exportCozy:'Export for CozyInk',
+    exportSub:'Turn your vocabulary notebook into flashcards to paste into CozyInk’s manual card-set input.',
+    exportAll:n=>`All words (${n})`,exportBySource:'By source piece',exportPick:'Pick individual words',
+    exportNoSource:'No source piece',exportSelectAll:'Select all',exportSelectNone:'Clear selection',
+    exportPreview:n=>`Preview · ${n} card${n===1?'':'s'}`,
+    exportEmpty:'No words selected to export yet.',
+    exportSkipped:n=>`${n} word${n===1?'':'s'} skipped — no Vietnamese meaning yet.`,
+    exportSanitized:n=>`${n} word line${n===1?'':'s'} adjusted (colons dropped, spaced dashes unspaced) so CozyInk reads them correctly.`,
+    exportOverCap:'CozyInk accepts at most 100 cards at a time — please select at most 100 words.',
+    exportCopy:'Copy',exportCopied:'Copied ✓',exportDownload:'Download .txt',
+    toastExportCopied:'Export copied — paste it into CozyInk!',
+    toastExportSaved:'Export file saved.',exportSaveError:'Could not save the file. Please try again!'}
 };
 
 const store = {
@@ -194,7 +219,7 @@ if (window.dkDev && (window.dkDev.lang === 'vi' || window.dkDev.lang === 'en')){
 // Dev screenshot seeds (0.3): deterministic vocabulary notebook /
 // dictionary popup on the ultramarine piece (id 9). Overwrites the
 // notebook so screenshots are reproducible; never packaged.
-if (window.dkDev && (window.dkDev.seed === 'vocab' || window.dkDev.seed === 'dict')){
+if (window.dkDev && ['vocab','dict','export'].includes(window.dkDev.seed)){
   const src = KNOWLEDGE[9];
   const SEED_WORDS = {
     painters: { lemma: 'painter', word: 'painters', ipa: '/ˈpeɪn.tɜː/', pos: 'n', vi: 'Thợ sơn, hoạ sĩ', en: 'An artist who paints pictures.' },
@@ -217,7 +242,7 @@ if (window.dkDev && (window.dkDev.seed === 'vocab' || window.dkDev.seed === 'dic
     mk('pigment', 'In the Renaissance, ultramarine pigment made from Afghan lapis lazuli cost more than gold.', 2),
     mk('knowledge', 'One new piece of knowledge a day.', 4),
   ];
-  if (window.dkDev.seed === 'vocab'){
+  if (window.dkDev.seed === 'vocab' || window.dkDev.seed === 'export'){
     vocab.unshift(mk('ultramarine',
       'In the Renaissance, ultramarine pigment made from Afghan lapis lazuli cost more than gold.', 0));
   }
@@ -330,7 +355,7 @@ function illustration(k){
 }
 
 /* ---- Update UI state (Profile section + nav badge) ---- */
-const APP_VERSION = '0.3.0'; // fallback when no bridge (browser/dev)
+const APP_VERSION = '0.4.0'; // fallback when no bridge (browser/dev)
 const displayVer = v => String(v || '').replace(/^(\d+\.\d+)\.\d+.*$/, '$1');
 let updateState = null;   // {currentVersion, packaged, lastCheck, installing}
 let updateProgress = null; // {stage, percent, message}
@@ -344,7 +369,7 @@ function devUpdateState(){
     platform: 'darwin', arch: 'arm64', installing: false };
   if (window.dkDev.update === 'available') return { ...base, lastCheck: {
     status: 'update-available', currentVersion: APP_VERSION,
-    latestVersion: '0.4.0', asset: { name: 'Daily Knowledge-0.4.0-arm64-mac.zip', size: 118000000 },
+    latestVersion: '0.5.0', asset: { name: 'Daily Knowledge-0.5.0-arm64-mac.zip', size: 118000000 },
     delta: { size: 2400000, manifestSize: 180000 } } };
   return { ...base, lastCheck: { status: 'up-to-date',
     currentVersion: APP_VERSION, latestVersion: APP_VERSION, asset: null, delta: null } };
@@ -669,6 +694,7 @@ function renderView(){
     };
     el.innerHTML = `<div class="vocab-toolbar">
         <span class="vocab-count">${L.vocabCount(vocab.length)}</span>
+        <button class="btn btn-ghost export-btn" id="vocabExportBtn" ${vocab.length ? '' : 'disabled'}>${icon('download')}${L.exportCozy}</button>
         <label class="search vocab-search"><span>${icon('search')}</span>
           <input id="vocabSearchInput" type="search" placeholder="${L.vocabSearch}" value="${esc(vocabQuery)}"></label>
       </div>
@@ -690,6 +716,7 @@ function renderView(){
       });
     document.querySelectorAll('[data-vocab-open]').forEach(b =>
       b.onclick = () => openDeep(+b.dataset.vocabOpen, 'vocab'));
+    $('#vocabExportBtn').onclick = openExportModal;
   } else {
     const info = streakInfo(), now = new Date();
     if (!calCursor) calCursor = { y: now.getFullYear(), m: now.getMonth() };
@@ -755,6 +782,149 @@ function renderView(){
     };
   }
 }
+/* ---- Export vocabulary for CozyInk flashcards (0.4) ----
+   Selection (all / by source piece / ticked words) + exact
+   preview of the CozyInk manual-input text (src/vocab.js
+   cozyInkExportText), then Copy or Download .txt. Export is
+   disabled for an empty selection and above CozyInk's 100-card
+   set cap — never a silent truncation or an empty file. */
+let exportState = null; // {mode, sourceKey, picked:Set<lemma>, copied}
+function openExportModal(){
+  if (!vocab.length) return;
+  const sources = DKVocab.exportSources(vocab);
+  exportState = { mode: 'all',
+    sourceKey: sources.length ? sources[0].key : 'none',
+    picked: new Set(vocab.map(e => e.lemma)), copied: false };
+  renderExportModal();
+  $('#exportOverlay').hidden = false;
+}
+function closeExportModal(){
+  exportState = null;
+  const overlay = $('#exportOverlay');
+  if (overlay) overlay.hidden = true;
+}
+function exportSelection(){
+  if (!exportState) return [];
+  if (exportState.mode === 'source') {
+    return DKVocab.entriesForSource(vocab, exportState.sourceKey);
+  }
+  if (exportState.mode === 'pick') {
+    return vocab.filter(e => exportState.picked.has(e.lemma));
+  }
+  return vocab.slice();
+}
+function renderExportModal(){
+  const modal = $('#exportModal'), L = t(), s = exportState;
+  if (!modal || !s) return;
+  const sources = DKVocab.exportSources(vocab);
+  const out = DKVocab.cozyInkExportText(exportSelection());
+  const canExport = DKVocab.canExportCozyInk(out.count);
+  const sourceLabel = g => {
+    const title = g.title && (g.title[lang] || g.title.en || g.title.vi);
+    return `${title || L.exportNoSource} (${g.count})`;
+  };
+  const modeRadio = (mode, label) => `<label class="export-mode">
+      <input type="radio" name="exportMode" value="${mode}" ${s.mode === mode ? 'checked' : ''}>
+      <span>${label}</span></label>`;
+  modal.innerHTML = `
+    <div class="dict-head"><strong>${L.exportCozy}</strong>
+      <button class="icon-btn dict-close" id="exportCloseBtn" title="${L.dictClose}">${icon('x')}</button></div>
+    <p class="dict-hint">${L.exportSub}</p>
+    <div class="export-modes">
+      ${modeRadio('all', L.exportAll(vocab.length))}
+      ${modeRadio('source', L.exportBySource)}
+      ${modeRadio('pick', L.exportPick)}
+    </div>
+    ${s.mode === 'source' ? `<select class="export-source" id="exportSourceSelect">
+      ${sources.map(g => `<option value="${esc(g.key)}" ${g.key === s.sourceKey ? 'selected' : ''}>${esc(sourceLabel(g))}</option>`).join('')}
+    </select>` : ''}
+    ${s.mode === 'pick' ? `<div class="export-pick-tools">
+        <button class="export-tool" id="exportPickAll">${L.exportSelectAll}</button>
+        <button class="export-tool" id="exportPickNone">${L.exportSelectNone}</button>
+      </div>
+      <div class="export-pick-list">${vocab.map(e => `<label class="export-pick">
+        <input type="checkbox" data-export-pick="${esc(e.lemma)}" ${s.picked.has(e.lemma) ? 'checked' : ''}>
+        <strong>${esc(e.lemma)}</strong><span>${esc(e.vi || '')}</span></label>`).join('')}
+      </div>` : ''}
+    <p class="export-preview-label">${L.exportPreview(out.count)}</p>
+    ${out.count ? `<pre class="export-preview">${esc(out.text)}</pre>`
+      : `<div class="export-empty">${L.exportEmpty}</div>`}
+    ${out.skipped ? `<p class="export-note">${L.exportSkipped(out.skipped)}</p>` : ''}
+    ${out.sanitized ? `<p class="export-note">${L.exportSanitized(out.sanitized)}</p>` : ''}
+    ${out.count > DKVocab.COZYINK_CARD_CAP
+      ? `<p class="export-note export-overcap">${L.exportOverCap}</p>` : ''}
+    <div class="dict-actions">
+      <button class="btn ${s.copied ? 'btn-ghost dict-saved' : 'btn-primary'} dict-btn"
+        id="exportCopyBtn" ${canExport ? '' : 'disabled'}>${icon(s.copied ? 'check' : 'notebook')}${s.copied ? L.exportCopied : L.exportCopy}</button>
+      <button class="btn btn-ghost dict-btn" id="exportDownloadBtn"
+        ${canExport ? '' : 'disabled'}>${icon('download')}${L.exportDownload}</button>
+    </div>`;
+  $('#exportCloseBtn').onclick = closeExportModal;
+  modal.querySelectorAll('[name="exportMode"]').forEach(r =>
+    r.onchange = () => { s.mode = r.value; s.copied = false; renderExportModal(); });
+  const sourceSelect = $('#exportSourceSelect');
+  if (sourceSelect) sourceSelect.onchange = () => {
+    s.sourceKey = sourceSelect.value; s.copied = false; renderExportModal();
+  };
+  const pickAll = $('#exportPickAll'), pickNone = $('#exportPickNone');
+  if (pickAll) pickAll.onclick = () => {
+    s.picked = new Set(vocab.map(e => e.lemma)); s.copied = false; renderExportModal();
+  };
+  if (pickNone) pickNone.onclick = () => {
+    s.picked = new Set(); s.copied = false; renderExportModal();
+  };
+  modal.querySelectorAll('[data-export-pick]').forEach(box =>
+    box.onchange = () => {
+      if (box.checked) s.picked.add(box.dataset.exportPick);
+      else s.picked.delete(box.dataset.exportPick);
+      s.copied = false; renderExportModal();
+    });
+  $('#exportCopyBtn').onclick = () => copyExportText(out.text);
+  $('#exportDownloadBtn').onclick = () => downloadExportText(out.text);
+}
+async function copyExportText(text){
+  if (!text || !exportState) return;
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    ok = true;
+  } catch (err) {
+    // Fallback for contexts without the async clipboard API.
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed'; area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    area.remove();
+  }
+  if (!exportState) return;
+  exportState.copied = ok;
+  renderExportModal();
+  if (ok) toast(t().toastExportCopied);
+}
+async function downloadExportText(text){
+  if (!text || !exportState) return;
+  const filename = DKVocab.exportFileName();
+  const bridge = window.dailyKnowledge && window.dailyKnowledge.exportVocab;
+  if (bridge) {
+    // Packaged app: native save dialog in main (preload bridge).
+    try {
+      const result = await bridge(text, filename);
+      if (result && result.saved) toast(t().toastExportSaved);
+      else if (result && !result.canceled) toast(t().exportSaveError);
+    } catch (err) { toast(t().exportSaveError); }
+    return;
+  }
+  // Browser/dev fallback: blob download, UTF-8.
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast(t().toastExportSaved);
+}
+
 /* ---- Dictionary popup + vocabulary save (0.3, Issue 7) ----
    Double-click an English word anywhere in the reading surfaces
    (home card, deep-read article, quiz, library/learned cards,
@@ -899,7 +1069,7 @@ function sourceForEvent(target){
 document.addEventListener('dblclick', e => {
   const target = e.target;
   if (!target.closest) return;
-  if (target.closest('#dictPop,.sidebar,.topbar,.rightbar,input,textarea,select')) return;
+  if (target.closest('#dictPop,#exportOverlay,.sidebar,.topbar,.rightbar,input,textarea,select')) return;
   // Interactive elements keep their own behaviour; quiz option
   // text is the one exception (lookup, guarded in its click).
   if (!target.closest('.quiz-option') && target.closest('button,a')) return;
@@ -912,7 +1082,7 @@ document.addEventListener('dblclick', e => {
     sourceForEvent(target), e.clientX, e.clientY);
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeDictPop();
+  if (e.key === 'Escape'){ closeDictPop(); closeExportModal(); }
 });
 document.addEventListener('mousedown', e => {
   if (dictPopState && !e.target.closest('#dictPop')) closeDictPop();
@@ -927,8 +1097,11 @@ function render(){
   if (main) main.scrollTop = scroll; // keep place on lang toggle / save / learned re-renders
 }
 
-$('#langEn').onclick = () => { lang = 'en'; store.set('lang', lang); render(); if (dictPopState) renderDictPop(); };
-$('#langVi').onclick = () => { lang = 'vi'; store.set('lang', lang); render(); if (dictPopState) renderDictPop(); };
+$('#exportOverlay').addEventListener('mousedown', e => {
+  if (e.target === e.currentTarget) closeExportModal();
+});
+$('#langEn').onclick = () => { lang = 'en'; store.set('lang', lang); render(); if (dictPopState) renderDictPop(); if (exportState) renderExportModal(); };
+$('#langVi').onclick = () => { lang = 'vi'; store.set('lang', lang); render(); if (dictPopState) renderDictPop(); if (exportState) renderExportModal(); };
 $('#searchInput').addEventListener('input', e => {
   query = e.target.value.trim();
   if (query && view !== 'library' && view !== 'learned'){ view = 'library'; }
@@ -943,6 +1116,9 @@ if (window.dkDev && window.dkDev.seed === 'dict'){
 }
 initUpdater();
 render();
+if (window.dkDev && window.dkDev.seed === 'export'){
+  view = 'vocab'; render(); openExportModal(); // screenshot: export modal over seeded notebook
+}
 if (window.dkDev && window.dkDev.seed === 'dict'){
   // Screenshot: popup for "painters" (lemma painter) over the
   // ultramarine deep-read, context sentence in the UI language.

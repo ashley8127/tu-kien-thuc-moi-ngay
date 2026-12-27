@@ -3,7 +3,7 @@
  *
  * Usage:
  *   node tools/build-release.js [--skip-build]
- *     [--prev-version 0.2.1]
+ *     [--prev-version 0.3.0]
  *     [--prev-arm64 <Daily Knowledge.app>]
  *     [--prev-x64   <Daily Knowledge.app>]
  *
@@ -20,9 +20,14 @@
  * asar is disabled (package.json build.asar) so delta updates can
  * replace individual files; manifest/diff logic is shared with
  * the updater (main/updater.js). Previous-bundle defaults point
- * at the 0.2.1 snapshot taken before the 0.3.0 build
- * (../dk-prev-0.2.1/{arm64,x64}); the delta-from-0.2.1 assets are
- * what the in-app updater on the user's 0.2.1 install downloads. */
+ * at the 0.3.0 snapshot taken from dist/ before the 0.4.0 build
+ * (../dk-prev-0.3.0/{arm64,x64}/Daily Knowledge.app); the
+ * delta-from-0.3.0 assets are what the in-app updater on the
+ * user's 0.3.0 install downloads. A missing previous bundle is
+ * a hard error, never a silently delta-less release: snapshot
+ * the previous version's dist/mac-arm64 + dist/mac apps there
+ * BEFORE building, or pass --prev-version/--prev-arm64/
+ * --prev-x64 explicitly. */
 'use strict';
 
 const fs = require('fs');
@@ -40,12 +45,12 @@ const argValue = (name) => {
   return i >= 0 ? args[i + 1] : null;
 };
 const skipBuild = args.includes('--skip-build');
-const prevVersion = argValue('--prev-version') || '0.2.1';
+const prevVersion = argValue('--prev-version') || '0.3.0';
 const prevBundles = {
   arm64: argValue('--prev-arm64') ||
-    path.join(repo, '..', 'dk-prev-0.2.1', 'arm64', 'Daily Knowledge.app'),
+    path.join(repo, '..', 'dk-prev-0.3.0', 'arm64', 'Daily Knowledge.app'),
   x64: argValue('--prev-x64') ||
-    path.join(repo, '..', 'dk-prev-0.2.1', 'x64', 'Daily Knowledge.app'),
+    path.join(repo, '..', 'dk-prev-0.3.0', 'x64', 'Daily Knowledge.app'),
 };
 const builtApps = {
   arm64: path.join(dist, 'mac-arm64', 'Daily Knowledge.app'),
@@ -149,8 +154,10 @@ async function hashPreviousBundle(bundlePath) {
 async function buildDelta(arch, fullApp, manifest) {
   const prevBundle = path.resolve(prevBundles[arch]);
   if (!fs.existsSync(prevBundle)) {
-    console.log(`no prev ${arch} bundle at ${prevBundle}: skipping delta`);
-    return null;
+    throw new Error(`no prev ${arch} bundle at ${prevBundle}: ` +
+      `delta-from-${prevVersion} cannot be generated. Snapshot the ` +
+      `${prevVersion} app there before building (see header), or pass ` +
+      `--prev-arm64/--prev-x64.`);
   }
   const prevFiles = await hashPreviousBundle(prevBundle);
   const diff = Updater.diffManifest(prevFiles,

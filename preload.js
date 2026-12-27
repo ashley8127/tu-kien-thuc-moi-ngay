@@ -1,10 +1,15 @@
 'use strict';
-// Renderer bridge: only the updater API is exposed (plus dev-only
-// screenshot flags main adds when unpackaged). No Node access.
+// Renderer bridge: only the updater API and the vocabulary
+// export save dialog are exposed (plus dev-only screenshot
+// flags main adds when unpackaged). No Node access.
 // Progress data stays in localStorage (Electron userData).
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('dailyKnowledge', {
+  // Save the CozyInk export text via a native dialog in main;
+  // main validates the payload and filename.
+  exportVocab: (text, filename) =>
+    ipcRenderer.invoke('vocab:export-save', { text, filename }),
   updater: {
     getState: () => ipcRenderer.invoke('updater:get-state'),
     check: () => ipcRenderer.invoke('updater:check'),

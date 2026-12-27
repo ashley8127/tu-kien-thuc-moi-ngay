@@ -2,17 +2,17 @@
 
 ## ⬇️ Tải app / Download
 
-- **Mac Apple Silicon (M1/M2/M3/M4):** [Daily Knowledge 0.3 for Mac arm64](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.3.0/Daily.Knowledge-0.3.0-arm64-mac.zip)
-- **Mac Intel:** [Daily Knowledge 0.3 for Mac Intel](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.3.0/Daily.Knowledge-0.3.0-mac.zip)
-- **Windows (cài đặt / installer):** [DailyKnowledge-0.3.0-win-x64.exe](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.3.0/DailyKnowledge-0.3.0-win-x64.exe)
-- **Windows (zip, không cần cài / portable):** [Daily Knowledge 0.3 for Windows](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.3.0/Daily.Knowledge-0.3.0-win.zip)
+- **Mac Apple Silicon (M1/M2/M3/M4):** [Daily Knowledge 0.4 for Mac arm64](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.4.0/Daily.Knowledge-0.4.0-arm64-mac.zip)
+- **Mac Intel:** [Daily Knowledge 0.4 for Mac Intel](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.4.0/Daily.Knowledge-0.4.0-mac.zip)
+- **Windows (cài đặt / installer):** [DailyKnowledge-0.4.0-win-x64.exe](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.4.0/DailyKnowledge-0.4.0-win-x64.exe)
+- **Windows (zip, không cần cài / portable):** [Daily Knowledge 0.4 for Windows](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.4.0/Daily.Knowledge-0.4.0-win.zip)
 - Tất cả bản phát hành / All releases: https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases
 
 > Mac: giải nén rồi kéo **Daily Knowledge.app** vào Applications. Lần đầu mở, nếu macOS chặn, bấm chuột phải vào app → **Open** → **Open**.
 > Windows: chạy file **.exe** để cài (khuyên dùng — cập nhật trong app dùng bản này), hoặc giải nén bản **zip** rồi chạy **Daily Knowledge.exe**.
 >
-> **Cập nhật trong app:** từ bản 0.2 này, vào **Cá nhân → Kiểm tra cập nhật** để cập nhật ngay trong app (chỉ tải phần thay đổi, tiến độ được giữ nguyên). Nếu đang dùng bản 0.2 cũ không có nút này, hãy tải và cài bản mới nhất ở trên **một lần** — các lần sau app tự cập nhật được.
-> **In-app updates:** from this 0.2 build on, use **Profile → Check for updates** to update inside the app (only changed files download, progress is kept). If your 0.2 copy has no such button, install the latest download above **once** — after that the app updates itself.
+> **Cập nhật trong app:** từ bản 0.2 trở lên, vào **Cá nhân → Kiểm tra cập nhật** để cập nhật ngay trong app (chỉ tải phần thay đổi, tiến độ được giữ nguyên). Nếu đang dùng bản 0.2 cũ không có nút này, hãy tải và cài bản mới nhất ở trên **một lần** — các lần sau app tự cập nhật được.
+> **In-app updates:** from the 0.2 build on, use **Profile → Check for updates** to update inside the app (only changed files download, progress is kept). If your 0.2 copy has no such button, install the latest download above **once** — after that the app updates itself.
 
 ![Demo](docs/demo-home-vi.png)
 
@@ -26,10 +26,11 @@ Mỗi ngày app tự random một kiến thức trong kho **300 mục** thuộc 
 - **Thư viện:** xem toàn bộ kho kiến thức, lọc theo chủ đề, lưu lại mục yêu thích, tìm kiếm.
 - **Đã học:** xem lại mọi kiến thức đã mở khóa.
 - **Chuỗi học nâng cấp:** kỷ lục chuỗi dài nhất, lịch tháng ở trang Cá nhân, và **1 lượt đóng băng chuỗi mỗi tháng** — lỡ đúng 1 ngày giữa hai ngày đã học thì lượt đóng băng tự giữ chuỗi (lỡ 2 ngày liên tiếp vẫn đứt; sang tháng mới cấp lại, không cộng dồn).
+- **Export cho CozyInk (0.4):** trong **Sổ từ vựng**, bấm **Export cho CozyInk** để chọn tất cả từ / theo bài gốc / từng từ, xem trước rồi **Sao chép** hoặc **Tải file .txt** theo đúng định dạng thẻ flashcard thủ công của CozyInk (từ / phiên âm / nghĩa / câu chứa từ, tối đa 100 thẻ/lần) để dán vào CozyInk ôn tập.
 - **Từ điển + Sổ từ vựng:** nhấp đúp một từ tiếng Anh bất cứ đâu khi đọc (thẻ hôm nay, bài Đọc sâu, quiz, Thư viện) để xem phiên âm, loại từ, nghĩa tiếng Việt, định nghĩa tiếng Anh và nghe phát âm; lưu từ vào **Sổ từ vựng** kèm câu chứa từ và bài gốc để ôn lại. Tra từ online (cần mạng); từ đã tra được lưu đệm và sổ từ vựng dùng offline.
 - Dữ liệu tiến độ, mục đã lưu và sổ từ vựng nằm trên máy của bạn và được giữ qua các lần mở/cập nhật app.
 
-Every day the app picks one of **300 pieces** across **10 topics** (30 each: History, Science, Art, Language, Nature, Finance, Society & Culture, Technology, Literature, Body & Health). Each piece has a quick-read card, a sectioned **Read deeper** article (~3 minutes) and a **3-question quiz** at the end — answer all three correctly to mark it learned. Double-click any English word while reading for an online dictionary popup (internet needed; lookups are cached and the notebook works offline) (IPA, part of speech, Vietnamese meaning, English definition, listen) and save it to your **Vocabulary notebook** with its context sentence and source piece. Full English/Vietnamese toggle, streaks, weekly calendar, searchable library and saved items. Your progress stays on your machine.
+Every day the app picks one of **300 pieces** across **10 topics** (30 each: History, Science, Art, Language, Nature, Finance, Society & Culture, Technology, Literature, Body & Health). Each piece has a quick-read card, a sectioned **Read deeper** article (~3 minutes) and a **3-question quiz** at the end — answer all three correctly to mark it learned. Double-click any English word while reading for an online dictionary popup (internet needed; lookups are cached and the notebook works offline) (IPA, part of speech, Vietnamese meaning, English definition, listen) and save it to your **Vocabulary notebook** with its context sentence and source piece. Version 0.4 adds **Export for CozyInk** in the Vocabulary notebook: pick all words, one source piece, or individual words, preview the exact flashcard text (word / IPA / Vietnamese meaning / context sentence, max 100 cards at a time), then copy it or download a .txt to paste into CozyInk. Full English/Vietnamese toggle, streaks, weekly calendar, searchable library and saved items. Your progress stays on your machine.
 
 
 ## Chạy từ mã nguồn / Run from source
@@ -43,6 +44,8 @@ npm test
 Đóng gói / Package: `npm run dist` (Mac arm64+Intel, Windows zip+exe, manifest/delta cập nhật) · `npm run dist:mac` · `npm run dist:win`
 
 ## Phiên bản / Version
+
+**0.4** — Export cho CozyInk: xuất sổ từ vựng thành thẻ flashcard đúng định dạng nhập thủ công của CozyInk (chọn tất cả / theo bài gốc / từng từ, xem trước, sao chép hoặc tải .txt, tối đa 100 thẻ/lần).
 
 **0.3** — từ điển Anh–Việt online: nhấp đúp một từ khi đọc để tra phiên âm/loại từ/nghĩa và nghe phát âm, lưu vào Sổ từ vựng kèm câu chứa từ + bài gốc, tìm kiếm trong sổ.
 
