@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const Updater = require('./main/updater.js');
@@ -249,10 +249,43 @@ function createWindow() {
     });
   }
 }
+
+/* ---- Vocabulary export for CozyInk (0.4) ----
+   The renderer builds the flashcard text; main only shows the
+   native save dialog and writes the file (UTF-8). Payload is
+   validated here: sender must be the app window, text a
+   bounded non-empty string, filename reduced to a safe .txt
+   basename so it can never escape the chosen folder. */
+async function saveVocabExport(event, payload) {
+  if (!mainWindow || event.sender !== mainWindow.webContents) {
+    return { saved: false, error: 'unknown-sender' };
+  }
+  const text = payload && payload.text;
+  if (typeof text !== 'string' || !text || text.length > 1000000) {
+    return { saved: false, error: 'invalid-text' };
+  }
+  let filename = path.basename(String((payload && payload.filename) || ''))
+    .replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^\.+/, '');
+  if (!filename || filename === '.txt') filename = 'daily-knowledge-vocab-cozyink.txt';
+  if (!/\.txt$/i.test(filename)) filename += '.txt';
+  try {
+    const result = await dialog.showSaveDialog(mainWindow, {
+      defaultPath: path.join(app.getPath('downloads'), filename),
+      filters: [{ name: 'Text', extensions: ['txt'] }],
+    });
+    if (result.canceled || !result.filePath) return { saved: false, canceled: true };
+    fs.writeFileSync(result.filePath, text, 'utf8');
+    return { saved: true };
+  } catch (err) {
+    return { saved: false, error: String((err && err.message) || err) };
+  }
+}
+
 app.whenReady().then(() => {
   ipcMain.handle('updater:get-state', () => updaterState());
   ipcMain.handle('updater:check', () => runUpdateCheck(false));
   ipcMain.handle('updater:install', () => installUpdate());
+  ipcMain.handle('vocab:export-save', saveVocabExport);
   createWindow();
   cleanupPendingUpdate();
   scheduleQuietUpdateCheck();

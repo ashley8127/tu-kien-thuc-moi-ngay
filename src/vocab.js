@@ -424,9 +424,152 @@
     });
   }
 
+  /* ---- Export for CozyInk flashcards (0.4) ----
+     CozyInk's manual flashcard input (mac-notes renderer/ai.js,
+     parseFlashcardTemplate) reads block cards separated by a
+     blank line: 4 lines word / pronunciation / meaning /
+     example, or 3 lines word / meaning / example (a 3-line
+     block whose 2nd line looks like a pronunciation is read as
+     word / pronunciation / meaning with no example). A block is
+     only mistaken for one-line "word : meaning" cards when its
+     FIRST line holds a separator (tab, colon, spaced dash) or
+     every line does, so colons/dashes inside the meaning and
+     example lines are safe as long as the word line is clean.
+     Export therefore emits, per entry:
+       lemma / IPA / Vietnamese meaning / context sentence
+     dropping the IPA line when there is none (3-line card) and
+     the context line when there is none (3-line pronunciation
+     card, IPA slash-wrapped so CozyInk recognises it). With
+     neither IPA nor context the card falls back to CozyInk's
+     one-line format, "word : meaning". An entry with no
+     Vietnamese meaning is skipped (counted in `skipped`, noted
+     in the preview) rather than mislabelled with its English
+     definition or context sentence. CozyInk caps a set at 100
+     cards and blocks saving above that, so the UI disables
+     export over the cap (canExportCozyInk) instead of silently
+     truncating. Field limits mirror CozyInk's downstream
+     truncation (word/IPA 500, meaning/example 2000 chars), so
+     the previewed text is exactly what CozyInk will store. */
+  const COZYINK_CARD_CAP = 100;
+  const canExportCozyInk = count =>
+    Number.isInteger(count) && count > 0 && count <= COZYINK_CARD_CAP;
+
+  // One field = one line: embedded newlines/tabs (and any other
+  // whitespace runs) collapse to a single space so the card
+  // structure can never break; diacritics and punctuation stay.
+  const cleanField = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  const truncateField = (s, max) => s.length > max ? s.slice(0, max).trimEnd() : s;
+
+  // CozyInk's isPronunciationLine: /.../ or [...] whole line, or
+  // bare IPA (no spaces, contains an IPA-only character).
+  const looksLikePronunciation = t =>
+    /^\/[^/]+\/?$/.test(t) || /^\[[^\]]+\]$/.test(t) ||
+    (!/\s/.test(t) && /[əɪʊæʌɑɔɛðθʃʒŋˈˌː]/.test(t));
+
+  // Returns {text, sanitized} or null when the entry cannot
+  // become a card. `sanitized` flags a word line that had to be
+  // neutralised (colon dropped / spaced dash unspaced), for the
+  // preview note.
+  function cozyInkCard(entry) {
+    if (!entry) return null;
+    // The word line must hold NO one-line separator (tab, colon,
+    // spaced dash/en/em dash) or CozyInk flips the whole block
+    // to one-line mode and the card breaks. Tabs are already
+    // collapsed by cleanField; colons drop, spaced dashes
+    // unspace ("well - known" -> "well-known").
+    const rawWord = cleanField(entry.lemma || entry.word);
+    const word = truncateField(rawWord
+      .replace(/:/g, ' ').replace(/\s[-–—]\s/g, '-')
+      .replace(/\s+/g, ' ').trim(), 500);
+    // IPA: strip separators inside, always slash-wrap so the
+    // 3-line pronunciation form is recognised. Existing /.../
+    // or [...] wrappers are unwrapped first, never doubled.
+    let ipaInner = cleanField(entry.ipa)
+      .replace(/:/g, ' ').replace(/\s[-–—]\s/g, '-')
+      .replace(/\s+/g, ' ').trim();
+    const wrapped = ipaInner.match(/^\/(.*)\/$/) || ipaInner.match(/^\[(.*)\]$/);
+    if (wrapped) ipaInner = wrapped[1].trim();
+    ipaInner = truncateField(ipaInner.replace(/\//g, ''), 498);
+    const ipa = ipaInner ? '/' + ipaInner + '/' : '';
+    let meaning = truncateField(cleanField(entry.vi), 2000);
+    const context = truncateField(cleanField(entry.context), 2000);
+    if (!word || !meaning) return null;
+    const sanitized = word !== rawWord;
+    if (ipa && context) {
+      return { text: [word, ipa, meaning, context].join('\n'), sanitized };
+    }
+    if (ipa) return { text: [word, ipa, meaning].join('\n'), sanitized };
+    if (context) {
+      // 3-line word/meaning/example: a meaning that itself
+      // looks like a pronunciation would be read as the
+      // pronunciation line, so label it explicitly.
+      if (looksLikePronunciation(meaning)) meaning = 'Nghĩa: ' + meaning;
+      return { text: [word, meaning, context].join('\n'), sanitized };
+    }
+    return { text: word + ' : ' + meaning, sanitized };
+  }
+  const cozyInkCardText = entry => {
+    const card = cozyInkCard(entry);
+    return card ? card.text : null;
+  };
+
+  // Whole export text: cards separated by exactly one blank
+  // line, no leading/trailing blank lines. Empty input (or
+  // nothing exportable) -> empty text, count 0.
+  function cozyInkExportText(entries) {
+    const list = Array.isArray(entries) ? entries : [];
+    const cards = [];
+    let skipped = 0, sanitized = 0;
+    for (const entry of list) {
+      const card = cozyInkCard(entry);
+      if (card) { cards.push(card.text); if (card.sanitized) sanitized++; }
+      else skipped++;
+    }
+    return { text: cards.join('\n\n'), count: cards.length, skipped, sanitized };
+  }
+
+  // Source items present in the notebook, for "export by source
+  // item": [{key, sourceId, title:{vi,en}|null, count}] in
+  // first-seen (newest-first) order. Entries saved without a
+  // source group under key 'none' with title null.
+  function exportSources(entries) {
+    const list = Array.isArray(entries) ? entries : [];
+    const groups = [];
+    const byKey = new Map();
+    for (const e of list) {
+      if (!e) continue;
+      const hasId = e.sourceId != null && Number.isInteger(Number(e.sourceId));
+      const key = hasId ? 'id:' + Number(e.sourceId) : 'none';
+      let group = byKey.get(key);
+      if (!group) {
+        group = { key, sourceId: hasId ? Number(e.sourceId) : null,
+          title: e.sourceTitle || null, count: 0 };
+        byKey.set(key, group); groups.push(group);
+      }
+      if (!group.title && e.sourceTitle) group.title = e.sourceTitle;
+      group.count++;
+    }
+    return groups;
+  }
+
+  const entriesForSource = (entries, key) =>
+    (Array.isArray(entries) ? entries : []).filter(e => e &&
+      ((e.sourceId != null && Number.isInteger(Number(e.sourceId))
+        ? 'id:' + Number(e.sourceId) : 'none') === key));
+
+  function exportFileName(date) {
+    const d = date instanceof Date && !isNaN(date) ? date : new Date();
+    const ymd = d.getFullYear() +
+      String(d.getMonth() + 1).padStart(2, '0') +
+      String(d.getDate()).padStart(2, '0');
+    return 'daily-knowledge-vocab-cozyink-' + ymd + '.txt';
+  }
+
   return {
     normalise, isEnglishWord, lemmaCandidates, lookupOnline,
     parseViWiktionary, parseDictionaryApi, posLabel,
     hasEntry, addEntry, removeEntry, searchEntries,
+    COZYINK_CARD_CAP, canExportCozyInk, cozyInkCardText, cozyInkExportText,
+    exportSources, entriesForSource, exportFileName,
   };
 });
