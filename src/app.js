@@ -1348,7 +1348,7 @@ $('#searchInput').addEventListener('input', e => {
 if (window.dkDev && ['home','library','learned','vocab','profile'].includes(window.dkDev.view)){
   view = window.dkDev.view;
 }
-if (window.dkDev && window.dkDev.seed === 'dict'){
+if (window.dkDev && ['dict','translate'].includes(window.dkDev.seed)){
   currentId = 9; view = 'deep'; deepReturn = { view: 'home', scroll: 0 };
 }
 initUpdater();
@@ -1365,6 +1365,15 @@ if (window.dkDev && window.dkDev.seed === 'dict'){
       ? 'Thời Phục Hưng, màu xanh ultramarine làm từ đá lapis lazuli nhập từ Afghanistan, đắt hơn cả vàng.'
       : 'Painters reserved it for the most important details, such as the Virgin Mary’s robe.',
     { id: k.id, title: { vi: k.title.vi, en: k.title.en } }, 560, 330);
+}
+if (window.dkDev && window.dkDev.seed === 'translate'){
+  // Screenshot: contextual translation card for "reserved it for"
+  // over the ultramarine deep-read.
+  const k = KNOWLEDGE[9];
+  openTrPop({ selection: 'reserved it for',
+    sentence: 'Painters reserved it for the most important details, such as the Virgin Mary’s robe.',
+    source: { id: k.id, title: { vi: k.title.vi, en: k.title.en } },
+    x: 560, y: 330 });
 }
 if (window.dkDev && window.dkDev.scroll){
   const target = document.querySelector(window.dkDev.scroll);
