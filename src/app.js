@@ -1466,8 +1466,19 @@ if (window.dkDev && window.dkDev.seed === 'ielts'){
   // Screenshot: a new 0.5 IELTS-batch deep read (id 313, polar bears) with hero image.
   currentId = 313; view = 'deep'; deepReturn = { view: 'home', scroll: 0 };
 }
+if (window.dkDev && window.dkDev.seed === 'ielts07'){
+  // Screenshot: a new 0.7 IELTS Writing deep read (id 400, old buildings) with hero image.
+  currentId = 400; view = 'deep'; deepReturn = { view: 'home', scroll: 0 };
+}
+if (window.dkDev && window.dkDev.seed === 'ielts07-library'){
+  // Screenshot: library filtered to the new 0.7 IELTS Writing batch.
+  view = 'library'; query = 'IELTS';
+}
 initUpdater();
 render();
+if (window.dkDev && window.dkDev.seed === 'ielts07-library'){
+  $('#searchInput').value = 'IELTS';
+}
 if (window.dkDev && window.dkDev.seed === 'export'){
   view = 'vocab'; render(); openExportModal(); // screenshot: export modal over seeded notebook
 }

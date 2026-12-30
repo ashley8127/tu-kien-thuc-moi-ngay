@@ -12,18 +12,18 @@ const PLACEHOLDER = /lorem ipsum|placeholder|\bTODO\b|\bTBD\b|xxx+|coming soon|n
 // Short-card length bounds (chars), set with headroom around the approved 0.1 items.
 const SHORT_BOUNDS = { title: [12, 90], body: [80, 320], extra: [30, 220], stat: [3, 60] };
 
-test('knowledge bank has exactly 400 items, ids 0..399 in order', () => {
-  assert.strictEqual(KNOWLEDGE.length, 400, `expected 400 items, got ${KNOWLEDGE.length}`);
+test('knowledge bank has exactly 450 items, ids 0..449 in order', () => {
+  assert.strictEqual(KNOWLEDGE.length, 450, `expected 450 items, got ${KNOWLEDGE.length}`);
   KNOWLEDGE.forEach((k, i) => assert.strictEqual(k.id, i, `item at index ${i} has id ${k.id}`));
 });
 
-test('exactly the 10 chốt topics, 40 items each', () => {
+test('exactly the 10 chốt topics, 45 items each', () => {
   const expected = ['history','science','art','language','nature',
     'finance','society','technology','literature','health'];
   assert.deepStrictEqual(Object.keys(TOPICS).sort(), [...expected].sort(),
     `TOPICS keys ${Object.keys(TOPICS)} != the 10 chốt topics`);
   for (const topic of expected) {
-    assert.strictEqual(KNOWLEDGE.filter(k => k.topic === topic).length, 40, topic);
+    assert.strictEqual(KNOWLEDGE.filter(k => k.topic === topic).length, 45, topic);
   }
 });
 
@@ -57,7 +57,7 @@ test('titles, bodies and extras are unique in both languages', () => {
   }
 });
 
-test('daily pick is deterministic for a date and spreads over the 400 items', () => {
+test('daily pick is deterministic for a date and spreads over the 450 items', () => {
   const hash = s => { let h = 2166136261; for (let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return Math.abs(h); };
   const pick = key => KNOWLEDGE[hash('daily-' + key) % KNOWLEDGE.length].id;
   assert.strictEqual(pick('2026-12-26'), pick('2026-12-26'));
@@ -167,4 +167,23 @@ test('every item has a complete bilingual quiz (3 questions, 4 options, explanat
   assert.strictEqual(total, KNOWLEDGE.length * 3, `expected ${KNOWLEDGE.length * 3} quiz questions, got ${total}`);
   positions.forEach((n, i) => assert.ok(n >= total * 0.15,
     `correct-answer position ${i} only ${n}/${total} (<15%) — answers look patterned`));
+});
+
+test('IELTS Writing batch (ids 400-449): correct answer is not usually the longest option', () => {
+  assert.ok(DEEP, 'src/deep.js missing or does not export { DEEP }');
+  for (const lang of ['vi', 'en']) {
+    let longest = 0;
+    let total = 0;
+    for (let id = 400; id <= 449; id++) {
+      for (const question of DEEP[id].quiz) {
+        const q = question[lang];
+        const lengths = q.options.map(o => o.trim().length);
+        total++;
+        if (lengths[q.correct] === Math.max(...lengths)) longest++;
+      }
+    }
+    assert.strictEqual(total, 150, `expected 150 quiz questions in ids 400-449, got ${total}`);
+    assert.ok(longest / total <= 0.5,
+      `correct answer is the longest option in ${longest}/${total} ${lang} questions (ids 400-449) — length gives the answer away`);
+  }
 });
