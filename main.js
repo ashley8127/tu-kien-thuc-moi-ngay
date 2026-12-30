@@ -281,11 +281,50 @@ async function saveVocabExport(event, payload) {
   }
 }
 
+/* ---- Contextual translation fetch (0.5) ----
+   Renderer asks main to GET one allowlisted translation /
+   dictionary URL (Google gtx + clients5, MyMemory, vi.wiktionary)
+   with a Chrome-Mac UA and an 8s timeout, so translation does
+   not depend on renderer CORS/CSP. Sender must be the app
+   window; host must be allowlisted; response is bounded JSON.
+   Returns {ok, status, json} or {ok:false, error}. */
+const TRANSLATE_HOSTS = new Set([
+  'translate.googleapis.com', 'clients5.google.com',
+  'api.mymemory.translated.net', 'vi.wiktionary.org',
+]);
+async function translateFetch(event, payload) {
+  if (!mainWindow || event.sender !== mainWindow.webContents) {
+    return { ok: false, error: 'unknown-sender' };
+  }
+  let url;
+  try { url = new URL(String((payload && payload.url) || '')); }
+  catch (e) { return { ok: false, error: 'invalid-url' }; }
+  if (url.protocol !== 'https:' || !TRANSLATE_HOSTS.has(url.hostname) ||
+      url.href.length > 4000) {
+    return { ok: false, error: 'host-not-allowed' };
+  }
+  try {
+    const res = await fetch(url.href, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ' +
+        'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' },
+      signal: AbortSignal.timeout(8000),
+    });
+    const text = await res.text();
+    if (text.length > 2000000) return { ok: false, error: 'too-large' };
+    let json = null;
+    try { json = JSON.parse(text); } catch (e) { /* non-JSON body */ }
+    return { ok: res.ok, status: res.status, json };
+  } catch (err) {
+    return { ok: false, error: String((err && err.message) || err) };
+  }
+}
+
 app.whenReady().then(() => {
   ipcMain.handle('updater:get-state', () => updaterState());
   ipcMain.handle('updater:check', () => runUpdateCheck(false));
   ipcMain.handle('updater:install', () => installUpdate());
   ipcMain.handle('vocab:export-save', saveVocabExport);
+  ipcMain.handle('translate:fetch', translateFetch);
   createWindow();
   cleanupPendingUpdate();
   scheduleQuietUpdateCheck();

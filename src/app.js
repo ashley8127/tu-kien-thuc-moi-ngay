@@ -81,9 +81,9 @@ const I18N = {
     installing:'Đang cài bản cập nhật…',restarting:'Đã cài xong — app sẽ tự mở lại…',
     updateBadge:'Có bản cập nhật mới',
     vocab:'Sổ từ vựng',vocabTitle:'Sổ <span class="hl">từ vựng</span>',
-    vocabSub:'Từ tiếng Anh bạn đã lưu khi đọc. Nhấp đúp một từ bất cứ đâu trong app để tra từ điển.',
+    vocabSub:'Từ và cụm từ tiếng Anh bạn đã lưu khi đọc. Nhấp đúp một từ để tra từ điển, hoặc bôi đen từ/cụm/câu rồi bấm Dịch để dịch theo ngữ cảnh.',
     vocabSearch:'Tìm trong sổ từ vựng...',vocabCount:n=>`${n} từ đã lưu`,
-    vocabEmpty:'Sổ từ vựng đang trống. Nhấp đúp một từ tiếng Anh trong bài đọc để tra nghĩa rồi lưu lại nhé!',
+    vocabEmpty:'Sổ từ vựng đang trống. Nhấp đúp một từ tiếng Anh để tra nghĩa, hoặc bôi đen một cụm từ rồi bấm Dịch, rồi lưu lại nhé!',
     vocabEmptySearch:'Không tìm thấy từ nào khớp. Thử từ khóa khác nhé!',
     listen:'Nghe',saveWord:'Lưu vào sổ từ vựng',savedWord:'Đã có trong sổ từ vựng',
     toastWordSaved:'Đã lưu vào sổ từ vựng.',toastWordExists:'Từ này đã có trong sổ từ vựng rồi.',
@@ -93,6 +93,12 @@ const I18N = {
     dictBaseForm:'dạng gốc',dictContext:'Câu chứa từ',dictClose:'Đóng',
     dictLoading:'Đang tra từ điển…',dictOnlineNote:'Tra online · Wiktionary + dictionaryapi.dev',
     dictOffline:'Không tra được — kiểm tra mạng rồi thử lại nhé',dictRetry:'Thử lại',
+    trBtn:'Dịch',trInContext:'Nghĩa trong câu này',trWholeSentence:'Cả câu',
+    trSenseNote:(common,ctx)=>`Nghĩa thường gặp là “${common}” — trong câu này là “${ctx}”.`,
+    trLoading:'Đang dịch theo ngữ cảnh…',
+    trOffline:'Không dịch được — tính năng này cần mạng. Kiểm tra mạng rồi thử lại nhé!',
+    trOnlineNote:'Dịch online theo ngữ cảnh · cần mạng',
+    trOriginal:'Câu gốc',vocabPhrase:'cụm từ',
     vocabFrom:'Từ bài',vocabSavedOn:'Đã lưu',vocabDelete:'Xóa',vocabOpenSource:'Mở bài gốc',
     exportCozy:'Export cho CozyInk',
     exportSub:'Tạo thẻ flashcard từ sổ từ vựng để dán vào phần tạo bộ thẻ thủ công của CozyInk.',
@@ -153,9 +159,9 @@ const I18N = {
     installing:'Installing the update…',restarting:'Installed — the app will reopen…',
     updateBadge:'Update available',
     vocab:'Vocabulary',vocabTitle:'Vocabulary <span class="hl">notebook</span>',
-    vocabSub:'English words you saved while reading. Double-click any word in the app to look it up.',
+    vocabSub:'English words and phrases you saved while reading. Double-click a word to look it up, or highlight a word, phrase or sentence and tap Translate for a contextual translation.',
     vocabSearch:'Search your vocabulary...',vocabCount:n=>`${n} word${n===1?'':'s'} saved`,
-    vocabEmpty:'Your vocabulary notebook is empty. Double-click an English word while reading to see its meaning and save it!',
+    vocabEmpty:'Your vocabulary notebook is empty. Double-click an English word to see its meaning, or highlight a phrase and tap Translate, then save it!',
     vocabEmptySearch:'No matching words found. Try another keyword!',
     listen:'Listen',saveWord:'Save to vocabulary',savedWord:'In your vocabulary',
     toastWordSaved:'Saved to your vocabulary notebook.',toastWordExists:'That word is already in your vocabulary notebook.',
@@ -165,6 +171,12 @@ const I18N = {
     dictBaseForm:'base form',dictContext:'In context',dictClose:'Close',
     dictLoading:'Looking it up…',dictOnlineNote:'Online lookup · Wiktionary + dictionaryapi.dev',
     dictOffline:'Could not look it up — check your connection and try again',dictRetry:'Retry',
+    trBtn:'Translate',trInContext:'Meaning in this sentence',trWholeSentence:'Whole sentence',
+    trSenseNote:(common,ctx)=>`Usually “${common}” — in this sentence: “${ctx}”.`,
+    trLoading:'Translating in context…',
+    trOffline:'Could not translate — this needs an internet connection. Check your connection and try again!',
+    trOnlineNote:'Online contextual translation · internet needed',
+    trOriginal:'Original sentence',vocabPhrase:'phrase',
     vocabFrom:'From',vocabSavedOn:'Saved',vocabDelete:'Delete',vocabOpenSource:'Open the source piece',
     exportCozy:'Export for CozyInk',
     exportSub:'Turn your vocabulary notebook into flashcards to paste into CozyInk’s manual card-set input.',
@@ -355,7 +367,7 @@ function illustration(k){
 }
 
 /* ---- Update UI state (Profile section + nav badge) ---- */
-const APP_VERSION = '0.4.0'; // fallback when no bridge (browser/dev)
+const APP_VERSION = '0.5.0'; // fallback when no bridge (browser/dev)
 const displayVer = v => String(v || '').replace(/^(\d+\.\d+)\.\d+.*$/, '$1');
 let updateState = null;   // {currentVersion, packaged, lastCheck, installing}
 let updateProgress = null; // {stage, percent, message}
@@ -369,7 +381,7 @@ function devUpdateState(){
     platform: 'darwin', arch: 'arm64', installing: false };
   if (window.dkDev.update === 'available') return { ...base, lastCheck: {
     status: 'update-available', currentVersion: APP_VERSION,
-    latestVersion: '0.5.0', asset: { name: 'Daily Knowledge-0.5.0-arm64-mac.zip', size: 118000000 },
+    latestVersion: '0.6.0', asset: { name: 'Daily Knowledge-0.6.0-arm64-mac.zip', size: 118000000 },
     delta: { size: 2400000, manifestSize: 180000 } } };
   return { ...base, lastCheck: { status: 'up-to-date',
     currentVersion: APP_VERSION, latestVersion: APP_VERSION, asset: null, delta: null } };
@@ -461,7 +473,7 @@ function renderChrome(){
   const navItems = [['home','home',L.home],['library','library',L.library],['learned','checkCircle',L.learned],['vocab','notebook',L.vocab],['profile','user',L.profile]];
   $('#nav').innerHTML = navItems.map(([v,ic,label]) =>
     `<button data-view="${v}" class="${view===v || (view==='deep' && deepReturn.view===v)?'active':''}">${icon(ic)}${label}${v==='profile' && updateAvailable() ? `<span class="nav-badge" title="${L.updateBadge}"></span>` : ''}</button>`).join('');
-  document.querySelectorAll('#nav button').forEach(b => b.onclick = () => { view = b.dataset.view; closeDictPop(); render(); });
+  document.querySelectorAll('#nav button').forEach(b => b.onclick = () => { view = b.dataset.view; closeDictPop(); closeTrPop(); hideSelTrBtn(); render(); });
   $('#dateLine').textContent = L.dateFmt(new Date());
   const heads = { home:[L.title,L.sub], library:[L.libraryTitle,L.librarySub], learned:[L.learnedTitle,L.learnedSub], vocab:[L.vocabTitle,L.vocabSub], profile:[L.profileTitle,L.profileSub],
     deep:[`${L.readDeeper} <span class="hl">· ~${deepMinutes(currentId)} ${lang==='vi'?'phút':'min'}</span>`, item().title[lang]] };
@@ -532,6 +544,8 @@ let cardClickTimer = null;
 function bindCards(){
   document.querySelectorAll('[data-open]').forEach(c => c.onclick = e => {
     if (e.target.closest('[data-save],[data-deep]')) return;
+    // A drag-selection (for Dịch) ends in a click: never navigate.
+    if (window.getSelection && window.getSelection().toString().trim()) return;
     const open = () => { currentId = +c.dataset.open; view = 'home'; render(); $('.main').scrollTop = 0; };
     // Clicking card text waits a beat so a double-click can look
     // the word up instead of navigating away on the first click
@@ -626,6 +640,7 @@ function renderView(){
       // not another selection (and skipping the re-render keeps
       // the word selection alive for the dblclick handler).
       if (e.detail >= 2) return;
+      if (window.getSelection && window.getSelection().toString().trim().length > 1) return;
       selectQuizOption(currentId, +b.dataset.quizQ, +b.dataset.quizOpt);
     });
     document.querySelectorAll('[data-quiz-check]').forEach(b => b.onclick = () =>
@@ -674,12 +689,14 @@ function renderView(){
       return `<article class="vocab-card" data-vocab-lemma="${esc(e.lemma)}" ${hasSource?`data-vocab-source="${sourceId}"`:''}>
         <div class="vocab-main">
           <div class="vocab-head"><strong>${esc(e.lemma)}</strong>
-            ${e.word && e.word !== e.lemma ? `<span class="vocab-surface">${esc(e.word)} → ${esc(e.lemma)}</span>` : ''}
+            ${e.word && e.word.toLowerCase() !== e.lemma ? `<span class="vocab-surface">${esc(e.word)} → ${esc(e.lemma)}</span>` : ''}
+            ${e.kind === 'phrase' ? `<span class="vocab-pos">${L.vocabPhrase}</span>` : ''}
             ${e.ipa ? `<span class="vocab-ipa">${esc(e.ipa)}</span>` : ''}
             ${pos ? `<span class="vocab-pos">${pos}</span>` : ''}</div>
           <p class="vocab-vi">${esc(e.vi)}</p>
           ${e.en ? `<p class="vocab-en">${esc(e.en)}</p>` : ''}
           ${e.context ? `<p class="vocab-context">“${esc(e.context)}”</p>` : ''}
+          ${e.sentenceVi ? `<p class="vocab-sentence-vi">${esc(e.sentenceVi)}</p>` : ''}
           <div class="vocab-meta">
             ${srcTitle ? (hasSource
               ? `<span>${L.vocabFrom}: <button class="vocab-source" data-vocab-open="${sourceId}" title="${L.vocabOpenSource}">${esc(srcTitle)}</button></span>`
@@ -775,6 +792,7 @@ function renderView(){
       if (!confirm(L.resetConfirm)) return;
       learned = {}; saved = []; overrides = {}; quizState = {}; frozen = [];
       vocab = []; vocabQuery = '';
+      store.set('dict_cache', {}); store.set('translate_cache', {});
       store.set('learned', learned); store.set('saved', saved);
       store.set('overrides', overrides); store.set('frozen', frozen);
       store.set('vocab', vocab);
@@ -973,6 +991,7 @@ function renderDictPop(){
     pop.innerHTML = head + `
       <div class="dict-meta">${r.ipa ? `<span class="dict-ipa">${esc(r.ipa)}</span>` : ''}
         ${pos ? `<span class="vocab-pos">${pos}</span>` : ''}</div>
+      ${s.contextualVi ? `<p class="dict-contextual"><span>${L.trInContext}</span><strong>${esc(s.contextualVi)}</strong></p>` : ''}
       ${r.vi ? `<p class="dict-vi">${esc(r.vi)}</p>` : ''}
       ${r.en ? `<p class="dict-en">${esc(r.en)}</p>` : ''}
       ${s.context ? `<div class="dict-context"><span>${L.dictContext}</span><p>“${esc(s.context)}”</p></div>` : ''}
@@ -1025,12 +1044,26 @@ async function runDictLookup(){
 }
 function openDictPop(rawWord, context, source, x, y){
   const word = DKVocab.normalise(rawWord);
+  hideSelTrBtn();
   dictPopState = { status: 'loading',
     result: { found: false, word, lemma: null, ipa: '', pos: '', vi: '', en: '' },
-    rawWord, context: context || '',
+    rawWord, context: context || '', contextualVi: '',
     sourceId: source ? source.id : null,
     sourceTitle: source ? source.title : null, x, y };
   runDictLookup();
+  // Contextual meaning first (0.5): translate the word inside its
+  // sentence in parallel; shown above the dictionary gloss when
+  // it arrives and differs from it. English context only.
+  const st = dictPopState;
+  if (word && context && !/[à-ỹÀ-Ỹ]/.test(context)) {
+    translateWithCache(word, context).then(r => {
+      if (dictPopState !== st || !r || !r.phraseVi) return;
+      const gloss = (st.result && st.result.vi) || '';
+      if (gloss && r.phraseVi.toLowerCase() === gloss.toLowerCase()) return;
+      st.contextualVi = r.phraseVi;
+      if (st.status === 'done') renderDictPop();
+    }).catch(() => { /* dictionary popup stands on its own */ });
+  }
 }
 function contextSentence(sel, target, surface){
   let text = '';
@@ -1082,13 +1115,217 @@ document.addEventListener('dblclick', e => {
     sourceForEvent(target), e.clientX, e.clientY);
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape'){ closeDictPop(); closeExportModal(); }
+  if (e.key === 'Escape'){ closeDictPop(); closeTrPop(); hideSelTrBtn(); closeExportModal(); }
 });
 document.addEventListener('mousedown', e => {
   if (dictPopState && !e.target.closest('#dictPop')) closeDictPop();
+  if (trPopState && !e.target.closest('#trPop,#selTrBtn')) closeTrPop();
+  if (!e.target.closest('#selTrBtn')) hideSelTrBtn();
 });
-$('.main').addEventListener('scroll', () => { if (dictPopState) closeDictPop(); });
-$('#rightbar').addEventListener('scroll', () => { if (dictPopState) closeDictPop(); });
+$('.main').addEventListener('scroll', () => { if (dictPopState) closeDictPop(); if (trPopState) closeTrPop(); hideSelTrBtn(); });
+$('#rightbar').addEventListener('scroll', () => { if (dictPopState) closeDictPop(); hideSelTrBtn(); });
+
+/* ---- Contextual translation (0.5) ----
+   Drag-select an English word / phrase / sentence anywhere in
+   the reading surfaces (home card, deep read, quiz, library /
+   learned cards, vocabulary notebook) -> floating Dịch /
+   Translate button -> translation card with the selection's
+   contextual Vietnamese meaning, a sense note when it differs
+   from the common meaning, the whole-sentence translation,
+   Listen and Save to vocabulary (phrase entries, CozyInk-
+   exportable). Logic + provider chain in src/translate.js;
+   online-only, results cached in localStorage, saved entries
+   offline. Fetches go through main-process IPC when packaged
+   (allowlisted hosts), renderer fetch in dev/browser. */
+let trPopState = null; // {status, result, selection, sentence, source, x, y}
+let trSeq = 0;
+let selTrCapture = null; // {selection, sentence, source, x, y}
+
+// fetch-shaped adapter: IPC bridge in the packaged app, plain
+// fetch otherwise. translate.js only needs {ok, status, json()}.
+function translateFetchAdapter(url){
+  const bridge = window.dailyKnowledge && window.dailyKnowledge.translateFetch;
+  if (bridge) {
+    return bridge(url).then(r => ({
+      ok: !!(r && r.ok), status: (r && r.status) || 0,
+      json: async () => (r && r.json) || null,
+    }));
+  }
+  return window.fetch(url);
+}
+function translateWithCache(selection, sentence){
+  const cache = store.get('translate_cache', {});
+  return DKTranslate.translateContextual(
+    { selection, sentence,
+      lemmaCandidates: DKTranslate.isSingleWord(selection)
+        ? DKVocab.lemmaCandidates(selection.toLowerCase()) : [] },
+    { fetch: translateFetchAdapter,
+      cacheGet: key => cache[key] || null,
+      cacheSet: (key, entry) => {
+        cache[key] = entry;
+        // Keep the cache bounded (~200 entries, oldest out).
+        const keys = Object.keys(cache);
+        if (keys.length > 200) {
+          keys.sort((a, b) => (cache[a].ts || 0) - (cache[b].ts || 0));
+          for (const k of keys.slice(0, keys.length - 200)) delete cache[k];
+        }
+        store.set('translate_cache', cache);
+      } });
+}
+
+function hideSelTrBtn(){
+  selTrCapture = null;
+  const btn = $('#selTrBtn');
+  if (btn) btn.hidden = true;
+}
+function closeTrPop(){
+  trPopState = null;
+  trSeq++;
+  const pop = $('#trPop');
+  if (pop) pop.hidden = true;
+}
+function renderTrPop(){
+  const pop = $('#trPop'), L = t(), s = trPopState;
+  if (!pop || !s) return;
+  const head = `<div class="dict-head"><strong class="tr-selection">${esc(s.selection)}</strong>
+      <button class="icon-btn dict-close" id="trCloseBtn" title="${L.dictClose}">${icon('x')}</button></div>`;
+  if (s.status === 'loading'){
+    pop.innerHTML = head + `<p class="dict-hint">${L.trLoading}</p>
+      <p class="dict-hint">${L.trOnlineNote}</p>`;
+  } else if (s.status === 'error'){
+    pop.innerHTML = head + `<p class="dict-notfound">${L.trOffline}</p>
+      <div class="dict-actions"><button class="btn btn-primary dict-btn" id="trRetryBtn">${L.dictRetry}</button></div>`;
+    $('#trRetryBtn').onclick = () => runTrLookup();
+  } else {
+    const r = s.result;
+    const lemma = s.selection.toLowerCase();
+    const already = DKVocab.hasEntry(vocab, lemma);
+    pop.innerHTML = head + `
+      <p class="dict-contextual"><span>${L.trInContext}</span><strong>${esc(r.phraseVi)}</strong></p>
+      ${r.senseNote ? `<p class="tr-sense-note">${esc(L.trSenseNote(r.senseNote.common, r.senseNote.contextual))}</p>` : ''}
+      <div class="dict-context"><span>${L.trWholeSentence}</span><p>${esc(r.sentenceVi)}</p></div>
+      ${r.sentence && r.sentence !== s.selection
+        ? `<div class="dict-context tr-original"><span>${L.trOriginal}</span><p>“${esc(r.sentence)}”</p></div>` : ''}
+      <p class="dict-hint">${L.trOnlineNote}</p>
+      <div class="dict-actions">
+        <button class="btn btn-ghost dict-btn" id="trListenBtn">${icon('volume')}${L.listen}</button>
+        <button class="btn ${already?'btn-ghost dict-saved':'btn-primary'} dict-btn" id="trSaveBtn">${icon(already?'check':'notebook')}${already?L.savedWord:L.saveWord}</button>
+      </div>`;
+    $('#trListenBtn').onclick = () => speakWord(s.selection);
+    $('#trSaveBtn').onclick = () => {
+      const entry = DKTranslate.makeVocabEntry(r, s.source);
+      if (s.contextSentence) entry.context = s.contextSentence;
+      const res = DKVocab.addEntry(vocab, entry);
+      vocab = res.list; store.set('vocab', vocab);
+      toast(res.added ? L.toastWordSaved : L.toastWordExists);
+      renderTrPop();
+      if (view === 'vocab') render();
+    };
+  }
+  $('#trCloseBtn').onclick = closeTrPop;
+  pop.hidden = false;
+  const w = pop.offsetWidth, h = pop.offsetHeight, pad = 12;
+  let left = Math.min(Math.max(pad, s.x - w / 2), window.innerWidth - w - pad);
+  let top = s.y + 14;
+  if (top + h > window.innerHeight - pad) top = s.y - h - 14;
+  top = Math.min(Math.max(pad, top), window.innerHeight - h - pad);
+  pop.style.left = left + 'px'; pop.style.top = top + 'px';
+}
+async function runTrLookup(){
+  const s = trPopState;
+  if (!s) return;
+  const seq = ++trSeq;
+  s.status = 'loading';
+  renderTrPop();
+  try {
+    const result = await translateWithCache(s.selection, s.sentence);
+    if (!trPopState || seq !== trSeq) return;
+    s.result = result;
+    s.status = 'done';
+  } catch (err) {
+    if (!trPopState || seq !== trSeq) return;
+    s.status = 'error'; // offline / every provider failed
+  }
+  renderTrPop();
+}
+function openTrPop(capture){
+  closeDictPop();
+  hideSelTrBtn();
+  // Vietnamese containing sentence (reading in VI): translate
+  // the English selection on its own, keep the original
+  // sentence as the saved context.
+  const viContext = /[à-ỹÀ-Ỹ]/.test(capture.sentence || '');
+  trPopState = { status: 'loading', result: null,
+    selection: capture.selection,
+    sentence: viContext ? capture.selection : capture.sentence,
+    contextSentence: capture.sentence,
+    source: capture.source, x: capture.x, y: capture.y };
+  runTrLookup();
+}
+
+// Block text without quiz chrome (question number / option
+// letter / ✓✕ mark), so sentence extraction sees clean prose.
+function blockTextOf(block){
+  const clone = block.cloneNode(true);
+  clone.querySelectorAll('.quiz-qnum,.quiz-letter,.quiz-mark,button,svg')
+    .forEach(n => n.remove());
+  return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+}
+document.addEventListener('mouseup', e => {
+  const target = e.target;
+  if (!target.closest) return;
+  if (target.closest('#selTrBtn,#trPop,#dictPop,#exportOverlay')) return;
+  // Let the click/dblclick settle, then read the final selection.
+  setTimeout(() => {
+    if (dictPopState || trPopState) return;
+    if (target.closest('.sidebar,.topbar,.rightbar,input,textarea,select')) return;
+    if (!target.closest('.quiz-option') && target.closest('button,a')) return;
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    const selection = DKTranslate.cleanSelection(sel.toString());
+    if (!selection) return;
+    const range = sel.getRangeAt(0);
+    const anchorEl = range.startContainer.nodeType === 3
+      ? range.startContainer.parentElement : range.startContainer;
+    if (!anchorEl || !anchorEl.closest) return;
+    const block = anchorEl.closest(
+      'p,h2,h3,h4,li,.extra,.quiz-feedback,.quiz-option,.quiz-qtext,' +
+      '.vocab-context,.vocab-vi,.vocab-en,.vocab-head,.deep-remember,' +
+      '.stat-badge,.deep-stat,.kcard');
+    if (!block) return;
+    const blockText = blockTextOf(block);
+    let offset = -1;
+    try {
+      const pre = document.createRange();
+      pre.selectNodeContents(block);
+      pre.setEnd(range.startContainer, range.startOffset);
+      offset = pre.toString().replace(/\s+/g, ' ').length;
+    } catch (err) { offset = -1; }
+    const sentence = DKTranslate.extractSentence(blockText, selection, offset);
+    const rect = range.getBoundingClientRect();
+    selTrCapture = { selection, sentence,
+      source: sourceForEvent(anchorEl),
+      x: rect.left + rect.width / 2, y: rect.bottom };
+    const btn = $('#selTrBtn');
+    btn.textContent = t().trBtn;
+    btn.hidden = false;
+    const bw = btn.offsetWidth, bh = btn.offsetHeight, pad = 8;
+    let left = Math.min(Math.max(pad, selTrCapture.x - bw / 2),
+      window.innerWidth - bw - pad);
+    let top = rect.top - bh - 8;
+    if (top < pad) top = rect.bottom + 8;
+    btn.style.left = left + 'px'; btn.style.top = top + 'px';
+  }, 10);
+});
+document.addEventListener('selectionchange', () => {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed) hideSelTrBtn();
+});
+// mousedown preventDefault keeps the selection (and copy) intact.
+$('#selTrBtn').addEventListener('mousedown', e => e.preventDefault());
+$('#selTrBtn').addEventListener('click', () => {
+  if (selTrCapture) openTrPop(selTrCapture);
+});
 
 function render(){
   clearTimeout(cardClickTimer); cardClickTimer = null;
@@ -1100,8 +1337,8 @@ function render(){
 $('#exportOverlay').addEventListener('mousedown', e => {
   if (e.target === e.currentTarget) closeExportModal();
 });
-$('#langEn').onclick = () => { lang = 'en'; store.set('lang', lang); render(); if (dictPopState) renderDictPop(); if (exportState) renderExportModal(); };
-$('#langVi').onclick = () => { lang = 'vi'; store.set('lang', lang); render(); if (dictPopState) renderDictPop(); if (exportState) renderExportModal(); };
+$('#langEn').onclick = () => { lang = 'en'; store.set('lang', lang); render(); if (dictPopState) renderDictPop(); if (trPopState) renderTrPop(); if (exportState) renderExportModal(); };
+$('#langVi').onclick = () => { lang = 'vi'; store.set('lang', lang); render(); if (dictPopState) renderDictPop(); if (trPopState) renderTrPop(); if (exportState) renderExportModal(); };
 $('#searchInput').addEventListener('input', e => {
   query = e.target.value.trim();
   if (query && view !== 'library' && view !== 'learned'){ view = 'library'; }
