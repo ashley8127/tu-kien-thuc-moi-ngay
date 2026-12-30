@@ -168,3 +168,22 @@ test('every item has a complete bilingual quiz (3 questions, 4 options, explanat
   positions.forEach((n, i) => assert.ok(n >= total * 0.15,
     `correct-answer position ${i} only ${n}/${total} (<15%) — answers look patterned`));
 });
+
+test('IELTS Writing batch (ids 400-449): correct answer is not usually the longest option', () => {
+  assert.ok(DEEP, 'src/deep.js missing or does not export { DEEP }');
+  for (const lang of ['vi', 'en']) {
+    let longest = 0;
+    let total = 0;
+    for (let id = 400; id <= 449; id++) {
+      for (const question of DEEP[id].quiz) {
+        const q = question[lang];
+        const lengths = q.options.map(o => o.trim().length);
+        total++;
+        if (lengths[q.correct] === Math.max(...lengths)) longest++;
+      }
+    }
+    assert.strictEqual(total, 150, `expected 150 quiz questions in ids 400-449, got ${total}`);
+    assert.ok(longest / total <= 0.5,
+      `correct answer is the longest option in ${longest}/${total} ${lang} questions (ids 400-449) — length gives the answer away`);
+  }
+});
