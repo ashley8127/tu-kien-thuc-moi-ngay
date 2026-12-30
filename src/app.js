@@ -111,7 +111,10 @@ const I18N = {
     exportOverCap:'CozyInk nhận tối đa 100 thẻ/lần — hãy chọn tối đa 100 từ.',
     exportCopy:'Sao chép',exportCopied:'Đã sao chép ✓',exportDownload:'Tải file .txt',
     toastExportCopied:'Đã sao chép nội dung export — dán vào CozyInk nhé!',
-    toastExportSaved:'Đã lưu file export.',exportSaveError:'Chưa lưu được file. Thử lại nhé!'},
+    toastExportSaved:'Đã lưu file export.',exportSaveError:'Chưa lưu được file. Thử lại nhé!',
+    imgCredit:(credit,licence,host)=>`Ảnh: ${credit} · ${licence} · ${host}`,
+    creditsTitle:'Nguồn ảnh',creditsNote:n=>`${n} ảnh minh họa trong phần Đọc sâu, giấy phép tự do (Wikimedia Commons / Openverse). Bấm để xem tác giả và giấy phép của từng ảnh.`,
+    creditsShow:'Xem danh sách nguồn ảnh'},
   en:{brand:'Daily',brandSub:'knowledge',home:'Home',library:'Library',learned:'Learned',profile:'Profile',
     title:'What will you <span class="hl">learn today?</span>',sub:'One new piece of knowledge a day — light, steady, memorable.',
     search:'Search knowledge...',today:"TODAY'S KNOWLEDGE",read:'min read',easy:'Easy level',save:'Save to Library',saved:'Saved',
@@ -189,7 +192,10 @@ const I18N = {
     exportOverCap:'CozyInk accepts at most 100 cards at a time — please select at most 100 words.',
     exportCopy:'Copy',exportCopied:'Copied ✓',exportDownload:'Download .txt',
     toastExportCopied:'Export copied — paste it into CozyInk!',
-    toastExportSaved:'Export file saved.',exportSaveError:'Could not save the file. Please try again!'}
+    toastExportSaved:'Export file saved.',exportSaveError:'Could not save the file. Please try again!',
+    imgCredit:(credit,licence,host)=>`Image: ${credit} · ${licence} · ${host}`,
+    creditsTitle:'Image credits',creditsNote:n=>`${n} deep-read illustrations, freely licensed (Wikimedia Commons / Openverse). Open the list for each image's author and licence.`,
+    creditsShow:'Show image credits'}
 };
 
 const store = {
@@ -292,6 +298,39 @@ function toast(msg){ const el = $('#toast'); el.textContent = msg; el.hidden = f
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 // DEEP comes from deep.js (loaded before app.js); guard so a missing file never crashes the app.
 const deepEntry = (id, lg = lang) => (typeof DEEP !== 'undefined' && DEEP[id] && DEEP[id][lg]) || null;
+// Hero image (0.5): IMAGES from images.js (bundled free-licensed
+// thumbnails in assets/img). Guarded so a missing manifest or file
+// renders the styled topic fallback instead of breaking the read.
+const imageEntry = id => (typeof IMAGES !== 'undefined' && IMAGES[id]) || null;
+function deepHeroHTML(k, tp){
+  const L = t(), img = imageEntry(k.id);
+  const fallback = `<div class="deep-hero-fallback" style="background:linear-gradient(135deg,${tp.soft},#fffdf7 70%);color:${tp.color}">${icon(tp.icon)}<span>${esc(tp[lang])}</span></div>`;
+  const forceFallback = window.dkDev && window.dkDev.seed === 'image-fallback';
+  if (!img || forceFallback) return `<figure class="deep-hero is-fallback">${fallback}</figure>`;
+  const alt = lang === 'vi' ? (img.altVi || k.title.vi) : (img.altEn || k.title.en);
+  return `<figure class="deep-hero">
+    <img src="../${esc(img.file)}" alt="${esc(alt)}" loading="lazy" decoding="async"
+      ${img.w ? `width="${img.w}" height="${img.h}"` : ''}>
+    ${fallback}
+    <figcaption>${esc(L.imgCredit(img.credit, img.licence, img.host || 'Wikimedia Commons'))}</figcaption>
+  </figure>`;
+}
+function creditsHTML(){
+  const L = t();
+  if (typeof IMAGES === 'undefined') return '';
+  const rows = Object.keys(IMAGES).map(Number).sort((a,b)=>a-b)
+    .filter(id => KNOWLEDGE[id]).map(id => {
+      const img = IMAGES[id];
+      return `<li><strong>${esc(KNOWLEDGE[id].title[lang])}</strong> — ${esc(img.credit)} · ${esc(img.licence)} · ${esc(img.host || 'Wikimedia Commons')}<br><span>${esc(img.source)}</span></li>`;
+    }).join('');
+  if (!rows) return '';
+  const n = Object.keys(IMAGES).length;
+  return `<section class="profile-section credits-section">
+    <h3>${L.creditsTitle}</h3>
+    <p class="credits-note">${L.creditsNote(n)}</p>
+    <details class="credits-details"><summary>${L.creditsShow} (${n})</summary>
+    <ul class="credits-list">${rows}</ul></details></section>`;
+}
 function deepMinutes(id){
   const entry = deepEntry(id);
   if (!entry || !Array.isArray(entry.sections)) return 3;
@@ -618,6 +657,7 @@ function deepHTML(){
       <span class="meta">${icon('clock')}${L.deepMinutes(deepMinutes(k.id))}</span>
       <span class="meta">${icon('spark')}${L.easy}</span></div>
     <h2 class="deep-title">${esc(k.title[lang])}</h2>
+    ${deepHeroHTML(k, tp)}
     <div class="deep-stat">${icon(tp.icon)}<div><strong>${esc(statParts[0])}</strong><span>${esc(statParts[1]||L.statLabel)}</span></div></div>
     <p class="deep-intro">${esc(k.body[lang])}</p>
     ${sections}${remember}${quizHTML}
@@ -632,6 +672,11 @@ function renderView(){
   const L = t(), el = $('#view');
   if (view === 'deep'){
     el.innerHTML = deepHTML();
+    const heroImg = el.querySelector('.deep-hero img');
+    if (heroImg) heroImg.addEventListener('error', () => {
+      const fig = heroImg.closest('.deep-hero');
+      if (fig) fig.classList.add('is-fallback');
+    });
     $('#deepBack').onclick = () => { view = deepReturn.view; render(); $('.main').scrollTop = deepReturn.scroll; };
     $('#deepDoneBtn').onclick = () => toggleLearned(currentId);
     $('#deepSaveBtn').onclick = () => toggleSave(currentId);
@@ -777,6 +822,7 @@ function renderView(){
           <p>${L.freezeNote}</p></div></div>
       </section>
       ${updateSectionHTML()}
+      ${creditsHTML()}
       <p style="color:var(--muted);margin:20px 0 16px">${L.langNote}: <b>${lang==='vi'?'Tiếng Việt':'English'}</b> — EN | VI</p>
       <button class="btn danger" id="resetBtn">${L.reset}</button></div>`;
     const shiftMonth = delta => {
@@ -1348,7 +1394,7 @@ $('#searchInput').addEventListener('input', e => {
 if (window.dkDev && ['home','library','learned','vocab','profile'].includes(window.dkDev.view)){
   view = window.dkDev.view;
 }
-if (window.dkDev && ['dict','translate'].includes(window.dkDev.seed)){
+if (window.dkDev && ['dict','translate','image','image-fallback'].includes(window.dkDev.seed)){
   currentId = 9; view = 'deep'; deepReturn = { view: 'home', scroll: 0 };
 }
 initUpdater();

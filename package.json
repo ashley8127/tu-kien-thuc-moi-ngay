@@ -8,6 +8,7 @@
       "main/**/*",
       "src/**/*",
       "assets/icon.png",
+      "assets/img/**/*",
       "package.json"
     ],
     "mac": {

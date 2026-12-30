@@ -317,3 +317,20 @@ button.meta.saved{background:var(--soft);color:var(--green-d);font-weight:700;bo
 .tr-sense-note{margin-top:10px;font-size:14.5px;line-height:1.55;color:#5a5238;background:#f6efdb;border-left:4px solid #d9b96a;border-radius:0 12px 12px 0;padding:10px 14px}
 .tr-original p{font-style:italic}
 .vocab-sentence-vi{margin-top:8px;font-size:14.5px;line-height:1.55;color:var(--green-d)}
+
+/* Deep-read hero image (0.5): bundled free-licensed thumbnail with
+   credit caption; styled topic fallback when no image / load error.
+   object-fit:cover crops to the frame, never squeezes the picture. */
+.deep-hero{margin:20px 0 4px;max-width:760px}
+.deep-hero img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center;border-radius:18px;border:1px solid var(--line);background:#f3eeda}
+.deep-hero figcaption{margin-top:8px;font-size:12.5px;color:var(--muted);line-height:1.45}
+.deep-hero-fallback{display:none;aspect-ratio:16/6;border-radius:18px;border:1px solid var(--line);place-items:center;align-content:center;gap:8px}
+.deep-hero-fallback svg{width:54px;height:54px;opacity:.75}
+.deep-hero-fallback span{font-weight:700;font-size:15px;letter-spacing:.4px}
+.deep-hero.is-fallback img,.deep-hero.is-fallback figcaption{display:none}
+.deep-hero.is-fallback .deep-hero-fallback{display:grid}
+.credits-note{color:var(--muted);font-size:14.5px;line-height:1.55;margin:8px 0 12px;max-width:64ch}
+.credits-details summary{cursor:pointer;font-weight:700;color:var(--green-d);font-size:14.5px;padding:6px 0}
+.credits-list{list-style:none;margin-top:10px;max-height:320px;overflow-y:auto;padding-right:8px;scrollbar-width:thin}
+.credits-list li{font-size:13.5px;line-height:1.5;color:#43503c;padding:8px 0;border-top:1px solid #f0e7d2}
+.credits-list li span{color:var(--muted);font-size:12px;word-break:break-all}
