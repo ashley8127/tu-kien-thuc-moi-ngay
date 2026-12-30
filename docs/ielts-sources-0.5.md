@@ -1,0 +1,104 @@
+# IELTS sources for the 100 new items in 0.5 (ids 300–399)
+
+Each new deep read was written fresh (not copied) around the theme of an IELTS reading passage. Source notes as supplied with the content batches:
+
+- 300. Volcanoes helped create our atmosphere and oceans — Volcanoes – earth-shattering news — ielts-mentor.com
+- 301. Glaciers are slow-moving rivers of ice — Glaciers — ielts-mentor.com
+- 302. Sea level rises for more reasons than melting ice — Rising Sea — ielts-mentor.com
+- 303. The Little Ice Age: when Europe's climate cooled for centuries — The Little Ice Age — ielts-mentor.com
+- 304. Deep-sea mining: mineral treasure or ecological disaster? — Deep-sea mining — ielts-mentor.com
+- 305. The biological clock and why we age — How Does The Biological Clock Tick? — ielts-mentor.com
+- 306. Light tells plants and animals which season is coming — The effects of light on plant and animal species — ielts-mentor.com
+- 307. Antibiotic resistance: when life-saving drugs stop working — The Rise of Antibiotic-Resistant Infections — pw.live
+- 308. Is there anybody out there? The search for life beyond Earth — Is There Anybody Out There? The Search for Extra-terrestrial Intelligence — band9prep.com
+- 309. Biomimicry: learning engineering from nature — The Biomimetic Revolution — prepp.in
+- 310. The world's giant trees are in decline — Trees in Trouble — ieltsreading.info
+- 311. Rewilding: bringing back large predators — Bring back the big cats — cambridgeielts.org
+- 312. Galápagos giant tortoises and their helicopter journey home — Flying tortoises — cambridgeielts.org
+- 313. Polar bears: extraordinary adaptation, fragile future — Why we need to protect polar bears — cambridgeielts.org
+- 314. A warming climate is reshuffling biodiversity — The Impact of Climate Change on Biodiversity — ielts.net
+- 315. Migratory beekeeping: moving hives to pollinate crops — Migratory beekeeping — band9prep.com
+- 316. How do whales feel and communicate? — What do whales feel? — band9prep.com
+- 317. Secrets of the forest: a living network beneath the canopy — Secrets of the Forest — band9prep.com
+- 318. The collective intelligence of ants — Ant Intelligence — band9prep.com
+- 319. Wetlands: flood shields and undervalued carbon stores — The global importance of wetlands — hienthantrong.cloud
+- 320. Automation removes old tasks, yet creates new work — The Future of Work with Automation — ielts.net
+- 321. A home that senses its rooms may also know too much — The Rise of Smart Home Technologies — ielts.net
+- 322. The prediction that made computers smaller and stronger — Titan of Technology — ieltsit.com
+- 323. When machines report trouble before they break down — The Internet of Things (IoT): Transforming Industry and Society — worddemy.com
+- 324. A surgical robot does not replace the surgeon; it amplifies their hands — Medical Robots — ieltsliz.com
+- 325. 3D printing builds objects layer by layer instead of carving them out — 3D Printers — ielts-reading.com
+- 326. A driverless car must understand the street, not merely see it — Driverless Cars — simplyielts.com
+- 327. At the nanoscale, familiar materials behave very differently — Nanotechnology: Its Development and Uses — prepgo.uz
+- 328. Facial recognition needs rules, not just accuracy — Facial Recognition: The Case for Rules — sprechify.com
+- 329. A quantum computer is not faster at everything; it is fundamentally different — The Qubit's Promise — sprechify.com
+- 330. Where you live shapes the health you have — The Intersection of Health Sciences and Geography — cambridgeielts.org
+- 331. A balanced diet is a pattern, not one perfect meal — The Science of a Balanced Diet — ielts-bank.com
+- 332. Healthy ageing needs movement, learning and connection — Mental and Physical Wellbeing — ieltsjacky.com
+- 333. A blood test may warn of Alzheimer's before symptoms appear — First Test to Predict Alzheimer's — ieltsliz.com
+- 334. Magnetic therapy for pain: an old idea with weak evidence — Magnetic Therapy — ieltsliz.com
+- 335. People with obesity do not have the slow metabolism of popular myth — Tackling Obesity in the Western World — ieltsmaterial.com
+- 336. Excess noise harms health; short spells of silence can help — Why We Need Silence — Cambridge IELTS 21 (Academic Reading Test 1, Passage 2)
+- 337. The ageing brain is more flexible than we once thought — Age-proofing our brains — ielts-mentor.com
+- 338. Eating less extends life in animals; what about humans? — The Search for the Anti-aging Pill — cambridgeielts.org
+- 339. Insulin turned diabetes from a death sentence into a manageable condition — The Discovery of Insulin — sprechify.com
+- 340. How urbanisation drains the village — Urbanization and the Decline of Local Communities — ielts.net
+- 341. Smart cities: sensors, data and trust — Smart Cities and Their Impact on Modern Living — ielts.net
+- 342. A regular conversation against loneliness in old age — Volunteering Programs for Elderly Companionship — ieltsit.com
+- 343. Supermarkets look alike on purpose — The Way the Brain Buys — ieltsliz.com
+- 344. Museums: from storeroom to experience — The Development of Museums — ielts-mentor.com
+- 345. Is a four-day week realistic? — Is the Four-Day Week the Future of Work? — sprechify.com
+- 346. Social media and young people: a mixed picture — The Impact of Social Media on Society and Youth — ielts.net
+- 347. Wilderness tourism: income and its price — The Impact of Wilderness Tourism — cambridgeielts.org
+- 348. Why are Finland's schools admired? — Why Are Finland's Schools Successful? — ielts.net
+- 349. Play is not an optional extra of childhood — The Importance of Children's Play — archive.org (IELTS Academic practice)
+- 350. How did the Harappan civilisation disappear? — Whatever happened to the Harappan Civilisation? — cambridgeielts.org (Cambridge IELTS 13)
+- 351. Easter Island: stone statues and a collapse debate — What destroyed the civilisation of Easter Island? — ieltslogic.com (IELTS 11)
+- 352. Salt: a small mineral with great power — The History of Salt — parrottalk.app
+- 353. Coffee: from alertness drink to social institution — The History of Coffee — parrottalk.app
+- 354. The library that aimed to hold every book in existence — The Library of Alexandria — ielts-bank.com
+- 355. Roman roads still shape Britain — The Romans of Watling Street — ieltsit.com
+- 356. Vikings: warriors, traders and settlers — The Vikings' Wayfaring Ways — jumptonine.com
+- 357. Marie Curie: perseverance opens the radioactive age — Marie Curie — ieltsliz.com
+- 358. The first tunnel beneath a river — The Thames Tunnel — ieltsliz.com
+- 359. Ancient Egypt: the Nile and the desire for permanence — Ancient Egypt — ielts-mentor.com (Sample 89)
+- 360. Managing money starts with seeing your cash flow clearly — How to Manage Finances — The Art of Financial Management — IELTS.net
+- 361. Canada scrapped its penny because making it cost more than its value — A Coin That Cost 1.6 Cents to Make — Apie.so
+- 362. Why Britain's high-street shops keep closing — Death of the High Street — IELTS Liz
+- 363. Neuromarketing tries to read the shopper's mind — Inside the Mind of the Consumer — IELTS Mentor
+- 364. Paper money is a promise everyone agrees to trust — Promises on Paper — Sprechify (IELTS Reading Test 47)
+- 365. Microcredit helps manage money, but is no magic cure for poverty — Small Loans, Big Claims? — Sprechify (IELTS Reading Test 36, Passage 3)
+- 366. Shares win over the long run, but the ride is never smooth — Investment in Shares versus Investment in Other Assets — NextBand IELTS
+- 367. The happiest country is not the richest one — The Happiest Country in the World — Mini IELTS
+- 368. The gig economy offers freedom and shifts risk to workers — The Gig Economy — IELTS.net
+- 369. Social enterprises use business models for community goals — The Rise of Social Entrepreneurship — IELTS.net
+- 370. Thousands of minority languages are quietly disappearing — Lost for Words — Cambridge IELTS 4, Test 2, Passage 1 (cambridgeielts.org)
+- 371. How linguists collect language data — Obtaining Linguistic Data — Cambridge IELTS 4, Test 3, Passage 3 (cambridgeielts.org)
+- 372. Should language follow rules or how people actually speak? — Attitudes to Language — IELTS Mentor
+- 373. Without a common language, trade and research both slow down — Academic Reading Sample 133 — The Language Barrier — IELTS Mentor
+- 374. Bilingual children switch by listener, not in confusion — Two Languages, One Mouth: How Bilingual Children Switch — OxidIELTS
+- 375. A strong mother tongue helps children learn the school language — The Significant Role of Mother Tongue Language in Education — HienThanTrong
+- 376. The alphabet made writing far easier to learn — The Invention of Writing — GlobalSteps IELTS
+- 377. The future of world language: one common tongue or many coexisting — Exploring the Future of the World's Language — upGrad
+- 378. Is language really unique to humans? — So You Think Humans Are Unique — IELTS Visa
+- 379. Why pronunciation changes across generations — Mechanisms of Linguistic Change — Brighten VN
+- 380. Art museums can make visitors afraid to speak up — Museums of Fine Art and Their Public — Cambridge IELTS 10 Test 2 Passage 3 (cambridgeielts.org)
+- 381. Georgia O'Keeffe painted flowers too large to ignore — Georgia O'Keeffe — Cambridge IELTS 20 Test 4 Passage 1 (cambridgeielts.org)
+- 382. There is no single measure of beauty in art — On Art and Artists — Bandwise IELTS (bandwiseielts.com)
+- 383. Goya's portraits tell the story of Spain itself — From Princes to Paupers: How Goya's Portraits Tell the Story of Spain — Bandwise IELTS (bandwiseielts.com)
+- 384. Australian Aboriginal painting carries collective memory onto canvas — Painters of Time — IPE Pakistan / Mini IELTS mirror (ipepakistan.com.pk)
+- 385. Neuroaesthetics asks what the brain does when we see beauty — Neuroaesthetics — Mini IELTS (mini-ielts.com)
+- 386. Cave paintings were added to over hundreds of generations — Prehistoric Cave Paintings Took up to 20,000 Years to Complete — Mini IELTS (mini-ielts.com)
+- 387. Graffiti sits between expression and damage to heritage — Is Graffiti Art or Crime? — Mini IELTS (mini-ielts.com)
+- 388. The beetlewing Lady Macbeth dress was saved from decay — Preserving Britain's Cultural Heritage: To Restore a Legendary Theatrical Dress — NextBand IELTS (nextbandielts.com)
+- 389. Silent film was never truly silent — An Introduction to Film Sound — Cambridge IELTS 9 Test 4 Passage 1 via Leap Scholar (leapscholar.com) [culture/media mapping to art]
+- 390. Children's books once only instructed, then learned to delight — Children's Literature — Brighten VN (brightenvn.com)
+- 391. At 80, ant expert E. O. Wilson wrote a novel about ants — Anthill by E. O. Wilson (book review) — Cambridge IELTS 9 Test 3 Passage 1 (engnovate.com)
+- 392. Libraries keep viewpoints that mass media overlook — Libraries — Bandwise IELTS (bandwiseielts.com) [books/institutions mapping to literature]
+- 393. Digitising whole libraries sparked a copyright battle — A Library at Your Fingertips — Kanan (kanan.co) [books/media mapping to literature]
+- 394. Writing a book means redrafting, waiting and rejection — Caveat Scriptor (Let the Would-Be Writer Beware) — IELTS Visa (ieltsvisa.com)
+- 395. We know little of Shakespeare's life, but kept his plays — A 400-Year-Old Question (Shakespeare) — IELTS Juice (ieltsjuice.com)
+- 396. Katherine Mansfield made the short story a modern art — Katherine Mansfield — Mini IELTS mirror, IPE Pakistan (miniielts.ipepakistan.com.pk)
+- 397. The Romantic poets put individual feeling at the centre — The Romantic Poets — Kanan (kanan.co)
+- 398. Why Ireland produces so many writers — The Soul of Irish Writers — Kanan (kanan.co)
+- 399. Printing made books cheaper and changed religion and politics — The Printing Revolution — IELTS Reading Test 15 Passage 1 via Sprechify (sprechify.com) [books/media mapping to literature]

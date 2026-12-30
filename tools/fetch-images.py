@@ -218,6 +218,103 @@ MANUAL.update({
 80:"Anatomy The Skin - NCI Visuals Online.jpg",
 })
 
+# 0.5 IELTS batch (ids 300-399): curated subject per new title.
+QUERIES.update({
+300:"Volcano",301:"Glacier",302:"Sea level rise",303:"Little Ice Age",
+304:"Deep sea mining",305:"Circadian rhythm",306:"Photoperiodism",
+307:"Antibiotic resistance",308:"Search for extraterrestrial intelligence",
+309:"Biomimicry",310:"Sequoiadendron giganteum",311:"Rewilding",
+312:"Galápagos tortoise",313:"Polar bear",314:"Biodiversity",
+315:"c:beehives truck beekeeping",316:"Whale vocalization",317:"c:forest canopy sunlight trees",
+318:"Ant colony",319:"Wetland",320:"c:robot arm factory automation",
+321:"Smart home",322:"Gordon Moore",323:"Internet of things",
+324:"Robotic surgery",325:"3D printing",326:"Self-driving car",
+327:"Nanotechnology",328:"Facial recognition system",329:"Quantum computing",
+330:"Social determinants of health",331:"c:healthy balanced diet food",
+332:"c:elderly people exercise park",333:"Alzheimer's disease",
+334:"c:magnetic therapy magnets",335:"Obesity",336:"c:silence quiet forest nature",
+337:"Neuroplasticity",338:"Calorie restriction",339:"c:insulin vial injection diabetes",
+340:"Urbanization",341:"Smart city",342:"c:elderly conversation volunteer",
+343:"c:supermarket aisle shelves",344:"c:museum gallery visitors",
+345:"c:office workers meeting team",346:"c:teenagers smartphone social media",
+347:"c:hikers wilderness mountains",348:"c:finland school classroom children",
+349:"c:children playground playing",350:"Indus Valley Civilisation",
+351:"Easter Island",352:"c:salt crystals pile",353:"History of coffee",
+354:"Library of Alexandria",355:"c:roman road britain",
+356:"c:viking ship sea",357:"Marie Curie",358:"Thames Tunnel",
+359:"Ancient Egypt",360:"c:budget calculator money finance",
+361:"c:canadian penny coin",362:"c:closed shops high street",
+363:"Neuromarketing",364:"c:banknotes paper money",
+365:"Microcredit",366:"c:stock market graph shares",
+367:"c:finland lake landscape",368:"c:delivery rider bicycle city",
+369:"c:community cafe people",370:"Endangered language",
+371:"c:linguist recording speaker language",372:"c:dictionary grammar book language",
+373:"c:language barrier sign people",374:"c:children classroom speaking school",
+375:"c:children school reading book",376:"c:ancient alphabet inscription stone",
+377:"c:world languages map",378:"Animal communication",
+379:"Sound change",380:"c:art museum gallery visitors painting",
+381:"Georgia O'Keeffe",382:"c:art gallery painting visitors",
+383:"Francisco Goya",384:"c:aboriginal dot painting art",
+385:"c:brain art gallery viewing",386:"Cave painting",
+387:"c:graffiti street art wall",388:"c:beetlewing embroidery dress",
+389:"c:silent film cinema orchestra",390:"c:children reading storybook",
+391:"E. O. Wilson",392:"c:library readers bookshelves",
+393:"c:book scanning digitization library",394:"c:writer manuscript desk typewriter",
+395:"c:shakespeare portrait theatre",396:"Katherine Mansfield",
+397:"William Wordsworth",398:"James Joyce",
+399:"c:gutenberg printing press book",
+})
+
+# Second pass for the 40 ids the first pass missed: plain Wikipedia
+# article titles (lead image) or shorter Commons queries.
+QUERIES.update({
+306:"c:sunlight leaves plant",315:"Beekeeping",316:"Humpback whale",
+317:"Rainforest",325:"c:3d printer printing",331:"Healthy diet",
+332:"c:old people walking park",337:"Synapse",338:"c:small meal plate vegetables",
+342:"Volunteering",343:"Supermarket",344:"Museum",
+346:"c:teenager phone smiling",349:"c:children playing park",
+352:"Salt",355:"Watling Street",360:"c:money coins notebook",
+361:"Canadian penny",362:"c:closed shop street",363:"Consumer neuroscience",
+364:"c:banknotes stack money",366:"Stock market",
+371:"c:microphone interview recording",372:"Dictionary",
+373:"Translation",374:"Bilingualism",375:"c:mother child reading book",
+376:"History of the alphabet",377:"World language",
+378:"c:chimpanzee gesturing",379:"Great Vowel Shift",
+380:"Art museum",382:"Aesthetics",385:"c:brain scan colours",
+388:"Beetlewing",390:"Children's literature",392:"Library",
+394:"c:typewriter manuscript paper",
+})
+
+# Third pass: last 11 missing ids.
+QUERIES.update({
+332:"Old age",338:"Dieting",360:"c:piggy bank coins saving",
+361:"c:penny coin canada",363:"c:shopping mall consumers",
+366:"c:stock exchange building",376:"Alphabet",
+377:"English language",378:"Chimpanzee",382:"Beauty",
+385:"c:human brain painting art",
+})
+
+# Fourth pass: final 3.
+QUERIES.update({338:"Longevity",360:"Saving",385:"Semir Zeki"})
+
+# Relevance fixes after title review (cruise ship for Vikings, prayer
+# ceremony for microcredit, court for bilingual children, ...).
+QUERIES.update({
+321:"Home automation",342:"c:old woman conversation bench",
+356:"c:viking longship replica",361:"Cent (Canadian coin)",
+365:"c:grameen bank women group",374:"Multilingualism",
+})
+
+QUERIES.update({
+321:"c:thermostat wall home",342:"c:senior citizens talking park",
+356:"Viking ship",361:"c:canada one cent coin",
+374:"c:bilingual sign english spanish",
+})
+
+QUERIES.update({361:"Coins of the Canadian dollar"})
+
+MANUAL.update({361:"Canadian Penny.jpg"})
+
 def norm(s):
     s = unicodedata.normalize("NFD", str(s).lower())
     s = "".join(c for c in s if unicodedata.category(c) != "Mn").replace("đ", "d")
@@ -489,7 +586,7 @@ def main():
         ["node", "-e",
          "const {KNOWLEDGE}=require('./src/data.js');"
          "console.log(JSON.stringify(KNOWLEDGE))"], cwd=ROOT))
-    assert len(QUERIES) == 300, len(QUERIES)
+    assert len(QUERIES) == len(items), (len(QUERIES), len(items))
 
     chosen = {}   # id -> info
     cache_file = os.path.join(CACHE, "chosen.json")
@@ -498,6 +595,26 @@ def main():
             if info.get("query") == QUERIES[int(i)]:
                 chosen[int(i)] = info
         print(f"resumed {len(chosen)} cached candidates", flush=True)
+    # Preserve already-bundled images from the existing manifest exactly
+    # (only newly added ids go through search/download).
+    try:
+        existing = json.loads(subprocess.check_output(
+            ["node", "-e",
+             "const {IMAGES}=require('./src/images.js');"
+             "console.log(JSON.stringify(IMAGES))"], cwd=ROOT))
+    except Exception:
+        existing = {}
+    for i_str, img in existing.items():
+        i = int(i_str)
+        dest = os.path.join(ROOT, "assets/img", f"{i}.jpg")
+        if i in QUERIES and os.path.exists(dest) and img.get("altEn") == items[i]["title"]["en"]:
+            chosen[i] = {"file_title": img["title"], "thumb": "",
+                         "source": img["source"], "licence": img["licence"],
+                         "credit": img["credit"], "width": img["w"],
+                         "height": img["h"], "host": img["host"],
+                         "local": True}
+    if existing:
+        print(f"preserved {len(chosen)} bundled images", flush=True)
     used = {v["file_title"] for v in chosen.values()}
     def save_cache():
         with open(cache_file, "w") as f:
@@ -507,6 +624,8 @@ def main():
     # 0) Hand-picked files (licence-verified like everything else)
     manual_infos = commons_info(list(MANUAL.values()), min_w=100, min_h=100)
     for i, fname in MANUAL.items():
+        if i in chosen and chosen[i].get("local"):
+            continue
         info = manual_infos.get(fname) or manual_infos.get(fname.replace("_", " "))
         if info:
             if i in chosen and chosen[i]["file_title"] != info["file_title"]:
@@ -515,7 +634,7 @@ def main():
             used.add(info["file_title"])
         else:
             print(f"manual pick rejected id={i}: {fname}", file=sys.stderr)
-    save_cache(); print(f"after manual picks: {len(chosen)}/300", flush=True)
+    save_cache(); print(f"after manual picks: {len(chosen)}/{len(items)}", flush=True)
 
     # 1) Wikipedia lead images for non-"c:" queries
     wp_titles = {i: q for i, q in QUERIES.items() if not q.startswith("c:")}
@@ -531,10 +650,10 @@ def main():
         if info and info["file_title"] not in used:
             chosen[i] = info
             used.add(info["file_title"])
-    save_cache(); print(f"wikipedia lead: {len(chosen)}/300", flush=True)
+    save_cache(); print(f"wikipedia lead: {len(chosen)}/{len(items)}", flush=True)
 
     # 2) Commons search for the rest
-    rest = [i for i in range(300) if i not in chosen]
+    rest = [i for i in range(len(items)) if i not in chosen]
     def cs(i):
         return i, commons_search(QUERIES[i].removeprefix("c:"))
     with cf.ThreadPoolExecutor(4) as ex:
@@ -542,11 +661,11 @@ def main():
             if info and info["file_title"] not in used:
                 chosen[i] = info
                 used.add(info["file_title"])
-    save_cache(); print(f"after commons search: {len(chosen)}/300", flush=True)
+    save_cache(); print(f"after commons search: {len(chosen)}/{len(items)}", flush=True)
 
     # 2b) Relaxed size pass: relevant but small lead/Commons images
     # (fig wasp, Manx map, clusivity diagram...) beat the fallback.
-    rest = [i for i in range(300) if i not in chosen]
+    rest = [i for i in range(len(items)) if i not in chosen]
     small_leads = {i: leads.get(QUERIES[i]) for i in rest
                    if not QUERIES[i].startswith("c:")}
     small_infos = commons_info([v for v in small_leads.values() if v],
@@ -558,10 +677,10 @@ def main():
         if info and info["file_title"] not in used:
             chosen[i] = info
             used.add(info["file_title"])
-    save_cache(); print(f"after relaxed lead pass: {len(chosen)}/300", flush=True)
+    save_cache(); print(f"after relaxed lead pass: {len(chosen)}/{len(items)}", flush=True)
 
     # 3) Openverse for the rest
-    rest = [] if os.environ.get('DK_SKIP_OV') else [i for i in range(300) if i not in chosen]
+    rest = [] if os.environ.get('DK_SKIP_OV') else [i for i in range(len(items)) if i not in chosen]
     def ov(i):
         time.sleep(0.2)
         return i, openverse_search(QUERIES[i].removeprefix("c:"))
@@ -570,8 +689,8 @@ def main():
             if info and info["file_title"] not in used:
                 chosen[i] = info
                 used.add(info["file_title"])
-    save_cache(); print(f"after openverse: {len(chosen)}/300", flush=True)
-    missing = [i for i in range(300) if i not in chosen]
+    save_cache(); print(f"after openverse: {len(chosen)}/{len(items)}", flush=True)
+    missing = [i for i in range(len(items)) if i not in chosen]
     print("missing:", missing, flush=True)
 
     # 4) Download + compress (cached by id+file_title)
@@ -629,14 +748,14 @@ def main():
         t[1] += 1
         if k["id"] in manifest:
             t[0] += 1
-    print(f"FINAL coverage {len(manifest)}/300, total {total/1e6:.2f} MB, "
+    print(f"FINAL coverage {len(manifest)}/{len(items)}, total {total/1e6:.2f} MB, "
           f"avg {total/max(1,len(manifest))/1024:.0f} KB")
     for t, (a, b) in sorted(by_topic.items()):
         print(f"  {t}: {a}/{b}")
     from collections import Counter
     print("licences:", Counter(v["licence"] for v in manifest.values()))
     print("hosts:", Counter(v["host"] for v in manifest.values()))
-    print("missing ids:", [i for i in range(300) if i not in manifest])
+    print("missing ids:", [i for i in range(len(items)) if i not in manifest])
 
 if __name__ == "__main__":
     main()

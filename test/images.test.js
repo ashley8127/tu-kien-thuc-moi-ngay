@@ -10,10 +10,10 @@ const LIC_OK = /^(CC0|Public domain|CC BY(-SA)?( \d\.\d)?( [a-z]{2})?|No restric
 const ids = Object.keys(IMAGES).map(Number).sort((a, b) => a - b);
 
 test('hero image coverage is high and spread over all topics', () => {
-  assert.strictEqual(ids.length, 300, `coverage ${ids.length}/300, expected 300/300`);
+  assert.strictEqual(ids.length, 400, `coverage ${ids.length}/400, expected 400/400`);
   for (const topic of Object.keys(TOPICS)) {
     const n = KNOWLEDGE.filter(k => k.topic === topic && IMAGES[k.id]).length;
-    assert.strictEqual(n, 30, `topic ${topic} only ${n}/30 images`);
+    assert.strictEqual(n, 40, `topic ${topic} only ${n}/40 images`);
   }
 });
 

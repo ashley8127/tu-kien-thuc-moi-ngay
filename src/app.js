@@ -1404,6 +1404,10 @@ if (window.dkDev && ['home','library','learned','vocab','profile'].includes(wind
 if (window.dkDev && ['dict','translate','image','image-fallback'].includes(window.dkDev.seed)){
   currentId = 9; view = 'deep'; deepReturn = { view: 'home', scroll: 0 };
 }
+if (window.dkDev && window.dkDev.seed === 'ielts'){
+  // Screenshot: a new 0.5 IELTS-batch deep read (id 313, polar bears) with hero image.
+  currentId = 313; view = 'deep'; deepReturn = { view: 'home', scroll: 0 };
+}
 initUpdater();
 render();
 if (window.dkDev && window.dkDev.seed === 'export'){

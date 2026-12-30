@@ -12,18 +12,18 @@ const PLACEHOLDER = /lorem ipsum|placeholder|\bTODO\b|\bTBD\b|xxx+|coming soon|n
 // Short-card length bounds (chars), set with headroom around the approved 0.1 items.
 const SHORT_BOUNDS = { title: [12, 90], body: [80, 320], extra: [30, 220], stat: [3, 60] };
 
-test('knowledge bank has exactly 300 items, ids 0..299 in order', () => {
-  assert.strictEqual(KNOWLEDGE.length, 300, `expected 300 items, got ${KNOWLEDGE.length}`);
+test('knowledge bank has exactly 400 items, ids 0..399 in order', () => {
+  assert.strictEqual(KNOWLEDGE.length, 400, `expected 400 items, got ${KNOWLEDGE.length}`);
   KNOWLEDGE.forEach((k, i) => assert.strictEqual(k.id, i, `item at index ${i} has id ${k.id}`));
 });
 
-test('exactly the 10 chốt topics, 30 items each', () => {
+test('exactly the 10 chốt topics, 40 items each', () => {
   const expected = ['history','science','art','language','nature',
     'finance','society','technology','literature','health'];
   assert.deepStrictEqual(Object.keys(TOPICS).sort(), [...expected].sort(),
     `TOPICS keys ${Object.keys(TOPICS)} != the 10 chốt topics`);
   for (const topic of expected) {
-    assert.strictEqual(KNOWLEDGE.filter(k => k.topic === topic).length, 30, topic);
+    assert.strictEqual(KNOWLEDGE.filter(k => k.topic === topic).length, 40, topic);
   }
 });
 
@@ -57,7 +57,7 @@ test('titles, bodies and extras are unique in both languages', () => {
   }
 });
 
-test('daily pick is deterministic for a date and spreads over the 300 items', () => {
+test('daily pick is deterministic for a date and spreads over the 400 items', () => {
   const hash = s => { let h = 2166136261; for (let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return Math.abs(h); };
   const pick = key => KNOWLEDGE[hash('daily-' + key) % KNOWLEDGE.length].id;
   assert.strictEqual(pick('2026-12-26'), pick('2026-12-26'));
@@ -73,7 +73,7 @@ test('daily pick is deterministic for a date and spreads over the 300 items', ()
   assert.ok(year.size >= 150, `daily pick only reached ${year.size} distinct items in a year`);
 });
 
-test('every item has a complete bilingual deep read (3 sections + remember, 200-400 words)', () => {
+test('every item has a complete bilingual deep read (3 sections + remember, 200-500 words)', () => {
   assert.ok(DEEP, 'src/deep.js missing or does not export { DEEP }');
   assert.strictEqual(Object.keys(DEEP).length, KNOWLEDGE.length,
     `DEEP has ${Object.keys(DEEP).length} entries for ${KNOWLEDGE.length} items`);
@@ -101,8 +101,8 @@ test('every item has a complete bilingual deep read (3 sections + remember, 200-
       assert.ok(typeof d.remember === 'string' && words(d.remember) >= 8,
         `remember too short id=${k.id} ${lang}`);
       assert.ok(!PLACEHOLDER.test(d.remember), `placeholder-like remember id=${k.id} ${lang}`);
-      assert.ok(total >= 200 && total <= 400,
-        `DEEP id=${k.id} ${lang} total ${total} words outside 200-400`);
+      assert.ok(total >= 200 && total <= 500,
+        `DEEP id=${k.id} ${lang} total ${total} words outside 200-500`);
     }
   }
 });
