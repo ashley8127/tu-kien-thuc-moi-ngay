@@ -562,12 +562,197 @@
       ((e.sourceId != null && Number.isInteger(Number(e.sourceId))
         ? 'id:' + Number(e.sourceId) : 'none') === key));
 
-  function exportFileName(date) {
+  /* ---- Export for Quizlet / Anki (0.6) ----
+     Destination choice in the same export modal; selection,
+     preview, copy/download are shared with CozyInk above.
+     Formats verified against the official docs 2026-12-30:
+       Quizlet (help.quizlet.com, import): paste-based; one card
+         per line, term TAB definition, newline between cards.
+         No header row, no quoting, no blank lines; a card with
+         an empty term or definition is skipped. No official
+         card limit, so no cap (the 100 cap is CozyInk-only).
+         The UI tells the user to pick Tab / New line separators
+         in Quizlet's import (a downloaded file is opened, copied
+         whole, then pasted).
+       Anki (docs.ankiweb.net importing/text-files, updated
+         2026-12-09): tab-separated .txt, UTF-8 without BOM,
+         header directives exactly
+           #separator:Tab
+           #html:false
+           #columns:Front<TAB>Back<TAB>Tags
+           #tags column:3
+         then front TAB back TAB tags on every row (same field
+         count; trailing tab when there is no tag). Tags are
+         space-separated with no spaces inside a tag, so the
+         source topic is slugified with underscores and any '::'
+         hierarchy marker is stripped. A data line starting
+         with '#' would be read as a comment/directive, so a
+         leading '#' is stripped from the term. Headers need
+         Anki 2.1.54+; re-importing updates the existing note
+         matched by its first field (the UI says so).
+     Front/term = word + IPA, back/definition = Vietnamese
+     meaning + context sentence, with the same include-IPA /
+     include-context toggles (both default on) for Quizlet and
+     Anki. Entries with no Vietnamese meaning are skipped and
+     counted, as for CozyInk. */
+  const EXPORT_DESTINATIONS = ['cozyink', 'quizlet', 'anki'];
+  const normaliseDestination = d =>
+    EXPORT_DESTINATIONS.includes(d) ? d : 'cozyink';
+  // Only CozyInk caps a set; Quizlet/Anki are unlimited.
+  const canExport = (destination, count) =>
+    normaliseDestination(destination) === 'cozyink'
+      ? canExportCozyInk(count)
+      : Number.isInteger(count) && count > 0;
+
+  const HTML_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"',
+    apos: "'", nbsp: ' ' };
+  // Shared Quizlet/Anki field sanitiser: strip HTML tags, decode
+  // entities, tabs/CR/LF (and any whitespace run) -> one space,
+  // trim. A field can therefore never break the column/line
+  // structure. Tags are stripped BEFORE decoding so an escaped
+  // '&lt;b&gt;' stays literal text instead of vanishing.
+  function sanitiseExportField(raw) {
+    let s = String(raw == null ? '' : raw).replace(/<[^>]*>/g, ' ');
+    s = s.replace(/&#(\d+);/g, (m, n) => {
+      const c = Number(n);
+      return c > 0 && c <= 0x10FFFF ? String.fromCodePoint(c) : ' ';
+    }).replace(/&#[xX]([0-9a-fA-F]+);/g, (m, n) => {
+      const c = parseInt(n, 16);
+      return c > 0 && c <= 0x10FFFF ? String.fromCodePoint(c) : ' ';
+    }).replace(/&([a-z]+);/gi, (m, name) => {
+      const v = HTML_ENTITIES[name.toLowerCase()];
+      return v == null ? m : v;
+    });
+    return s.replace(/\s+/g, ' ').trim();
+  }
+  const needsSanitising = raw =>
+    /[\t\r\n]|<[^>]*>|&(?:#\d+|#[xX][0-9a-fA-F]+|[a-z]+);/i
+      .test(String(raw == null ? '' : raw));
+
+  // IPA as stored, slash-wrapped when bare ('kæt' -> '/kæt/'),
+  // existing /.../ or [...] wrappers kept as they are.
+  function exportIpa(entry) {
+    const ipa = sanitiseExportField(entry && entry.ipa);
+    if (!ipa) return '';
+    return /^\/.*\/$/.test(ipa) || /^\[.*\]$/.test(ipa)
+      ? ipa : '/' + ipa + '/';
+  }
+
+  // Anki tag from the source topic: diacritic-folded, lowercased,
+  // every non-alphanumeric run (spaces, '&', '::', ...) -> '_',
+  // no leading/trailing '_'. Falls back to the source title,
+  // then 'daily_knowledge' for sourceless entries.
+  function slugifyTag(raw) {
+    return fold(sanitiseExportField(raw))
+      .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  }
+  // Topic display labels (mirrors TOPICS[*].en in src/data.js):
+  // the tag is the label slug, so 'society' -> society_culture
+  // and 'health' -> body_health, not the raw topic key.
+  const TOPIC_TAG_LABELS = {
+    history: 'History', science: 'Science', art: 'Art',
+    language: 'Language', nature: 'Nature', finance: 'Finance',
+    society: 'Society & Culture', technology: 'Technology',
+    literature: 'Literature', health: 'Body & Health',
+  };
+  function ankiTag(entry) {
+    if (!entry) return 'daily_knowledge';
+    const title = entry.sourceTitle || {};
+    const rawTopic = entry.topic || entry.sourceTopic || entry.topicKey;
+    const topicLabel = rawTopic &&
+      TOPIC_TAG_LABELS[String(rawTopic).trim().toLowerCase()];
+    return slugifyTag(topicLabel || rawTopic ||
+      title.en || title.vi) || 'daily_knowledge';
+  }
+
+  // One Quizlet/Anki card, or null when the entry cannot become
+  // one (no word, or no Vietnamese meaning after sanitising).
+  // options: {includeIpa = true, includeContext = true}.
+  function tsvCard(entry, options) {
+    if (!entry) return null;
+    const opts = options || {};
+    const includeIpa = opts.includeIpa !== false;
+    const includeContext = opts.includeContext !== false;
+    // Strip a leading '#' (Anki would read the line as a
+    // directive/comment; harmless for Quizlet too).
+    const word = sanitiseExportField(entry.lemma || entry.word)
+      .replace(/^(?:#+\s*)+/, '');
+    const meaning = sanitiseExportField(entry.vi);
+    if (!word || !meaning) return null;
+    const ipa = includeIpa ? exportIpa(entry) : '';
+    const context = includeContext
+      ? sanitiseExportField(entry.context) : '';
+    const exportedFields = [entry.lemma || entry.word, entry.vi];
+    if (includeIpa) exportedFields.push(entry.ipa);
+    if (includeContext) exportedFields.push(entry.context);
+    const sanitized = exportedFields.some(needsSanitising) ||
+      /^#/.test(sanitiseExportField(entry.lemma || entry.word));
+    return {
+      front: ipa ? word + ' ' + ipa : word,
+      back: context ? meaning + ' — ' + context : meaning,
+      sanitized,
+    };
+  }
+
+  function tsvExport(entries, options, build) {
+    const list = Array.isArray(entries) ? entries : [];
+    const rows = [];
+    let skipped = 0, sanitized = 0;
+    for (const entry of list) {
+      const card = tsvCard(entry, options);
+      if (card) {
+        rows.push(build(card, entry));
+        if (card.sanitized) sanitized++;
+      } else skipped++;
+    }
+    return { rows, count: rows.length, skipped, sanitized };
+  }
+
+  // Quizlet: term TAB definition per line, no header, no blank
+  // lines, no trailing newline (paste-ready).
+  function quizletExportText(entries, options) {
+    const out = tsvExport(entries, options,
+      card => card.front + '\t' + card.back);
+    return { text: out.rows.join('\n'), count: out.count,
+      skipped: out.skipped, sanitized: out.sanitized };
+  }
+
+  const ANKI_HEADERS = ['#separator:Tab', '#html:false',
+    '#columns:Front\tBack\tTags', '#tags column:3'];
+  // Anki: header directives + front TAB back TAB tags per row,
+  // trailing newline (a file, not a paste). Empty export -> ''
+  // (never headers alone, so copy/download stay disabled).
+  function ankiExportText(entries, options) {
+    const out = tsvExport(entries, options,
+      (card, entry) => card.front + '\t' + card.back + '\t' +
+        ankiTag(entry));
+    return { text: out.count
+        ? ANKI_HEADERS.concat(out.rows).join('\n') + '\n' : '',
+      count: out.count, skipped: out.skipped,
+      sanitized: out.sanitized };
+  }
+
+  // Dispatcher used by the modal preview/copy/download.
+  function exportText(entries, destination, options) {
+    const dest = normaliseDestination(destination);
+    const out = dest === 'quizlet' ? quizletExportText(entries, options)
+      : dest === 'anki' ? ankiExportText(entries, options)
+      : cozyInkExportText(entries);
+    return { ...out, destination: dest };
+  }
+
+  function exportFileName(date, destination) {
+    // Back-compat: exportFileName(), exportFileName(date) and
+    // exportFileName('quizlet') all work; CozyInk name unchanged.
+    if (typeof date === 'string') {
+      destination = date; date = null;
+    }
+    const dest = normaliseDestination(destination);
     const d = date instanceof Date && !isNaN(date) ? date : new Date();
     const ymd = d.getFullYear() +
       String(d.getMonth() + 1).padStart(2, '0') +
       String(d.getDate()).padStart(2, '0');
-    return 'daily-knowledge-vocab-cozyink-' + ymd + '.txt';
+    return 'daily-knowledge-vocab-' + dest + '-' + ymd + '.txt';
   }
 
   return {
@@ -575,6 +760,8 @@
     parseViWiktionary, parseDictionaryApi, posLabel,
     hasEntry, addEntry, removeEntry, searchEntries,
     COZYINK_CARD_CAP, canExportCozyInk, cozyInkCardText, cozyInkExportText,
+    EXPORT_DESTINATIONS, canExport, sanitiseExportField, slugifyTag,
+    ankiTag, quizletExportText, ankiExportText, exportText,
     exportSources, entriesForSource, exportFileName,
   };
 });
