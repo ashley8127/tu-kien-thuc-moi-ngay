@@ -535,3 +535,46 @@ test('exportText dispatcher + destination filenames', () => {
     V.exportFileName(new Date(), 'quizlet'));
   assert.deepEqual(V.EXPORT_DESTINATIONS, ['cozyink', 'quizlet', 'anki']);
 });
+
+test('reviewer fixes: repeated leading #, toggle-aware sanitized, topic label tags', () => {
+  // '# #tag' must not leave an Anki row starting with '#'
+  // (Anki would read it as a directive/comment and drop the card).
+  const hashy = [{ lemma: '# #tag', ipa: '', vi: 'Thẻ', context: '',
+    topic: 'language' },
+    { lemma: '##  double', ipa: '', vi: 'Đôi', context: '' }];
+  const anki = parseAnki(V.ankiExportText(hashy).text);
+  assert.equal(anki[0].front, 'tag');
+  assert.equal(anki[1].front, 'double');
+  assert.equal(parseQuizlet(V.quizletExportText(hashy).text)[0].term, 'tag');
+
+  // Sanitized counts only fields actually exported: a dirty
+  // context/IPA does not count when its toggle is off.
+  const dirty = [{ lemma: 'cat', ipa: '/kæt\t/', vi: 'Con mèo',
+    context: 'A\tcat.\nSat.' }];
+  assert.equal(V.quizletExportText(dirty).sanitized, 1);
+  assert.equal(V.quizletExportText(dirty,
+    { includeContext: false }).sanitized, 1); // IPA still dirty
+  assert.equal(V.quizletExportText(dirty,
+    { includeIpa: false }).sanitized, 1); // context still dirty
+  assert.equal(V.quizletExportText(dirty,
+    { includeIpa: false, includeContext: false }).sanitized, 0);
+  assert.equal(V.ankiExportText(dirty,
+    { includeIpa: false, includeContext: false }).sanitized, 0);
+  // A dirty exported field still counts with both toggles off.
+  assert.equal(V.quizletExportText(
+    [{ lemma: 'cat', ipa: '', vi: 'Con\tmèo', context: '' }],
+    { includeIpa: false, includeContext: false }).sanitized, 1);
+
+  // Anki tag = topic display-label slug, not the raw topic key.
+  const tagOf = (topic) => parseAnki(V.ankiExportText(
+    [{ lemma: 'x', vi: 'Nghĩa', topic }]).text)[0].tags;
+  assert.equal(tagOf('society'), 'society_culture');
+  assert.equal(tagOf('health'), 'body_health');
+  assert.equal(tagOf('science'), 'science');
+  assert.equal(tagOf('art'), 'art');
+  assert.equal(tagOf('Society'), 'society_culture');
+  // Unknown topic strings still slugify; no topic keeps fallback.
+  assert.equal(tagOf('My Custom Topic'), 'my_custom_topic');
+  assert.equal(V.ankiTag({}), 'daily_knowledge');
+  assert.equal(V.ankiTag(null), 'daily_knowledge');
+});

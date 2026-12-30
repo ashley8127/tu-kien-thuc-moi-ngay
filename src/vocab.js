@@ -646,11 +646,23 @@
     return fold(sanitiseExportField(raw))
       .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
   }
+  // Topic display labels (mirrors TOPICS[*].en in src/data.js):
+  // the tag is the label slug, so 'society' -> society_culture
+  // and 'health' -> body_health, not the raw topic key.
+  const TOPIC_TAG_LABELS = {
+    history: 'History', science: 'Science', art: 'Art',
+    language: 'Language', nature: 'Nature', finance: 'Finance',
+    society: 'Society & Culture', technology: 'Technology',
+    literature: 'Literature', health: 'Body & Health',
+  };
   function ankiTag(entry) {
     if (!entry) return 'daily_knowledge';
     const title = entry.sourceTitle || {};
-    return slugifyTag(entry.topic || entry.sourceTopic ||
-      entry.topicKey || title.en || title.vi) || 'daily_knowledge';
+    const rawTopic = entry.topic || entry.sourceTopic || entry.topicKey;
+    const topicLabel = rawTopic &&
+      TOPIC_TAG_LABELS[String(rawTopic).trim().toLowerCase()];
+    return slugifyTag(topicLabel || rawTopic ||
+      title.en || title.vi) || 'daily_knowledge';
   }
 
   // One Quizlet/Anki card, or null when the entry cannot become
@@ -664,14 +676,16 @@
     // Strip a leading '#' (Anki would read the line as a
     // directive/comment; harmless for Quizlet too).
     const word = sanitiseExportField(entry.lemma || entry.word)
-      .replace(/^#+\s*/, '');
+      .replace(/^(?:#+\s*)+/, '');
     const meaning = sanitiseExportField(entry.vi);
     if (!word || !meaning) return null;
     const ipa = includeIpa ? exportIpa(entry) : '';
     const context = includeContext
       ? sanitiseExportField(entry.context) : '';
-    const sanitized = [entry.lemma || entry.word, entry.ipa,
-      entry.vi, entry.context].some(needsSanitising) ||
+    const exportedFields = [entry.lemma || entry.word, entry.vi];
+    if (includeIpa) exportedFields.push(entry.ipa);
+    if (includeContext) exportedFields.push(entry.context);
+    const sanitized = exportedFields.some(needsSanitising) ||
       /^#/.test(sanitiseExportField(entry.lemma || entry.word));
     return {
       front: ipa ? word + ' ' + ipa : word,
