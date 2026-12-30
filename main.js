@@ -3,6 +3,7 @@ const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const Updater = require('./main/updater.js');
+const { allowedTranslateUrl } = require('./main/translate-allowlist.js');
 
 let mainWindow = null;
 
@@ -286,29 +287,28 @@ async function saveVocabExport(event, payload) {
    dictionary URL (Google gtx + clients5, MyMemory, vi.wiktionary)
    with a Chrome-Mac UA and an 8s timeout, so translation does
    not depend on renderer CORS/CSP. Sender must be the app
-   window; host must be allowlisted; response is bounded JSON.
+   window; URL must pass the per-host path allowlist
+   (main/translate-allowlist.js, credentials rejected);
+   redirects are refused and the final URL re-validated, so an
+   allowlisted endpoint cannot bounce the fetch elsewhere.
+   Response is bounded JSON.
    Returns {ok, status, json} or {ok:false, error}. */
-const TRANSLATE_HOSTS = new Set([
-  'translate.googleapis.com', 'clients5.google.com',
-  'api.mymemory.translated.net', 'vi.wiktionary.org',
-]);
 async function translateFetch(event, payload) {
   if (!mainWindow || event.sender !== mainWindow.webContents) {
     return { ok: false, error: 'unknown-sender' };
   }
-  let url;
-  try { url = new URL(String((payload && payload.url) || '')); }
-  catch (e) { return { ok: false, error: 'invalid-url' }; }
-  if (url.protocol !== 'https:' || !TRANSLATE_HOSTS.has(url.hostname) ||
-      url.href.length > 4000) {
-    return { ok: false, error: 'host-not-allowed' };
-  }
+  const url = allowedTranslateUrl(payload && payload.url);
+  if (!url) return { ok: false, error: 'host-not-allowed' };
   try {
     const res = await fetch(url.href, {
+      redirect: 'error',
       headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ' +
         'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' },
       signal: AbortSignal.timeout(8000),
     });
+    if (res.url && !allowedTranslateUrl(res.url)) {
+      return { ok: false, error: 'redirect-not-allowed' };
+    }
     const text = await res.text();
     if (text.length > 2000000) return { ok: false, error: 'too-large' };
     let json = null;

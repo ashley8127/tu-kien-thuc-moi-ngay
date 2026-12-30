@@ -167,6 +167,96 @@ test('translateContextual: ultramarine retained term -> dict sense wins',
       { common: 'siêu biển', contextual: 'Màu xanh biếc' });
   });
 
+test('chooseContextual: zero-overlap non-marked cannot win', () => {
+  const sentenceVi = 'Ultramarine đắt đến mức các họa sĩ dành nó ' +
+    'cho những chi tiết quan trọng nhất.';
+  // Retained term: every alone/dict sense has zero overlap, so
+  // no arbitrary sense is crowned by the kind bonus alone.
+  assert.equal(T.chooseContextual([
+    { text: 'siêu biển', kind: 'alone' },
+    { text: 'Bên kia biển, hải ngoại', kind: 'dict' },
+    { text: 'Màu xanh biếc', kind: 'dict' },
+  ], sentenceVi, 'ultramarine'), null);
+  // Marked candidate is exempt: translated inside the sentence.
+  const marked = T.chooseContextual([
+    { text: 'đã để dành', kind: 'marked' },
+    { text: 'Bên kia biển, hải ngoại', kind: 'dict' },
+  ], sentenceVi, 'reserved');
+  assert.equal(marked.text, 'đã để dành');
+});
+
+test('translateContextual: retained term falls back to sentenceVi',
+  async () => {
+    const sent = 'Ultramarine was so expensive that painters ' +
+      'reserved it for the most important details.';
+    const sentenceVi = 'Ultramarine đắt đến mức các họa sĩ dành nó ' +
+      'cho những chi tiết quan trọng nhất.';
+    const fetchFn = mockFetch([
+      ['[[ultramarine]]', gtxReply('[[ultramarine]] đắt đến mức các ' +
+        'họa sĩ dành nó cho những chi tiết quan trọng nhất.')],
+      ['Ultramarine was', gtxReply(sentenceVi)],
+      ['ultramarine', gtxReply('siêu biển')],
+    ]);
+    const r = await T.translateContextual(
+      { selection: 'ultramarine', sentence: sent },
+      { fetch: fetchFn, dictSenses: [
+        { pos: 'Tính từ', senses: ['Bên kia biển, hải ngoại'] },
+        { pos: 'Danh từ', senses: ['Màu xanh biếc'] },
+      ] });
+    // Not the arbitrary first dict sense; the contextual
+    // sentence translation itself, and no bogus sense note.
+    assert.equal(r.phraseVi, sentenceVi);
+    assert.equal(r.senseNote, null);
+    assert.equal(r.contextual, true);
+  });
+
+test('translateContextual: VI sentence scores senses against it',
+  async () => {
+    const viSent = 'Chất màu ultramarine làm từ lapis lazuli có ' +
+      'giá cao hơn vàng.';
+    const fetchFn = mockFetch([
+      ['ultramarine', gtxReply('siêu biển',
+        [['noun', ['màu xanh tươi']]])],
+    ]);
+    const r = await T.translateContextual(
+      { selection: 'ultramarine', sentence: viSent },
+      { fetch: fetchFn, dictSenses: [
+        { pos: 'Tính từ', senses: ['Bên kia biển, hải ngoại'] },
+        { pos: 'Danh từ', senses: ['Màu xanh biếc'] },
+      ] });
+    // "màu" in the VI sentence picks the noun sense, not the
+    // selection-alone "siêu biển".
+    assert.equal(r.phraseVi, 'Màu xanh biếc');
+    assert.equal(r.contextual, true);
+    assert.equal(r.sentenceVi, viSent);
+    assert.deepEqual(r.senseNote,
+      { common: 'siêu biển', contextual: 'Màu xanh biếc' });
+    // The VI sentence itself is never sent for translation.
+    assert.equal(fetchFn.calls.length, 1);
+    assert.match(fetchFn.calls[0], /q=ultramarine$/);
+  });
+
+test('translateContextual: VI sentence, no overlap -> plain fallback',
+  async () => {
+    const viSent = 'Ultramarine đắt đến mức họa sĩ chỉ dùng cho ' +
+      'chi tiết quan trọng nhất.';
+    const fetchFn = mockFetch([
+      ['ultramarine', gtxReply('siêu biển')],
+    ]);
+    const r = await T.translateContextual(
+      { selection: 'ultramarine', sentence: viSent },
+      { fetch: fetchFn, dictSenses: [
+        { pos: 'Danh từ', senses: ['Màu xanh biếc'] },
+      ] });
+    // Plain meaning, flagged non-contextual so the UI labels it
+    // "Nghĩa", not "Nghĩa trong câu này"; never the whole VI
+    // sentence dressed up as the phrase.
+    assert.equal(r.phraseVi, 'siêu biển');
+    assert.equal(r.contextual, false);
+    assert.equal(r.senseNote, null);
+    assert.equal(r.sentenceVi, viSent);
+  });
+
 test('translateContextual: fallback chain + offline error', async () => {
   // gtx 429 -> clients5 answers.
   const fetchFn = async url => {

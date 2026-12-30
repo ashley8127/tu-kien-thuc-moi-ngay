@@ -249,6 +249,41 @@ test('vocab add: newest first, dedupe by lemma keeps savedAt, updates context', 
   assert.equal(V.hasEntry(r.list, 'ultramarine'), false);
 });
 
+test('vocab re-save: meaning fields refresh, savedAt kept, no wipe', () => {
+  let r = V.addEntry([], entry('ultramarine', {
+    vi: 'siêu biển', sentenceVi: 'Câu cũ.', kind: 'word',
+    ipa: '/ˌʌltrəˈməriːn/', en: 'a blue pigment', pos: 'n',
+  }));
+  // Re-save the same lemma as a phrase with a better meaning:
+  // vi/sentenceVi/kind must not stay stale.
+  r = V.addEntry(r.list, entry('ultramarine', {
+    word: 'ultramarine', vi: 'màu xanh biếc',
+    sentenceVi: 'Chất màu xanh biếc đắt hơn vàng.', kind: 'phrase',
+    context: 'Ultramarine cost more than gold.',
+    ipa: '', en: '', pos: '', // empty: must not wipe dict fields
+    savedAt: '2027-01-01T00:00:00.000Z',
+  }));
+  assert.equal(r.added, false);
+  assert.equal(r.list.length, 1);
+  const e = r.list[0];
+  assert.equal(e.vi, 'màu xanh biếc');
+  assert.equal(e.sentenceVi, 'Chất màu xanh biếc đắt hơn vàng.');
+  assert.equal(e.kind, 'phrase');
+  assert.equal(e.context, 'Ultramarine cost more than gold.');
+  assert.equal(e.ipa, '/ˌʌltrəˈməriːn/'); // not wiped by empty
+  assert.equal(e.en, 'a blue pigment');
+  assert.equal(e.pos, 'n');
+  assert.equal(e.savedAt, '2026-12-26T00:00:00.000Z'); // original kept
+  // Non-empty en/ipa/pos do overwrite.
+  r = V.addEntry(r.list, entry('ultramarine', {
+    vi: 'màu xanh biếc', ipa: '/new/', en: 'deep blue', pos: 'adj',
+  }));
+  assert.equal(r.list[0].ipa, '/new/');
+  assert.equal(r.list[0].en, 'deep blue');
+  assert.equal(r.list[0].pos, 'adj');
+  assert.equal(r.list[0].savedAt, '2026-12-26T00:00:00.000Z');
+});
+
 test('vocab remove and search (diacritic-insensitive, all fields)', () => {
   const list = [
     entry('ultramarine', { vi: 'màu xanh đậm', context: 'Ultramarine cost more than gold.' }),

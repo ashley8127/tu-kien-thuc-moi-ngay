@@ -93,7 +93,7 @@ const I18N = {
     dictBaseForm:'dạng gốc',dictContext:'Câu chứa từ',dictClose:'Đóng',
     dictLoading:'Đang tra từ điển…',dictOnlineNote:'Tra online · Wiktionary + dictionaryapi.dev',
     dictOffline:'Không tra được — kiểm tra mạng rồi thử lại nhé',dictRetry:'Thử lại',
-    trBtn:'Dịch',trInContext:'Nghĩa trong câu này',trWholeSentence:'Cả câu',
+    trBtn:'Dịch',trInContext:'Nghĩa trong câu này',trPlain:'Nghĩa',trWholeSentence:'Cả câu',
     trSenseNote:(common,ctx)=>`Nghĩa thường gặp là “${common}” — trong câu này là “${ctx}”.`,
     trLoading:'Đang dịch theo ngữ cảnh…',
     trOffline:'Không dịch được — tính năng này cần mạng. Kiểm tra mạng rồi thử lại nhé!',
@@ -171,7 +171,7 @@ const I18N = {
     dictBaseForm:'base form',dictContext:'In context',dictClose:'Close',
     dictLoading:'Looking it up…',dictOnlineNote:'Online lookup · Wiktionary + dictionaryapi.dev',
     dictOffline:'Could not look it up — check your connection and try again',dictRetry:'Retry',
-    trBtn:'Translate',trInContext:'Meaning in this sentence',trWholeSentence:'Whole sentence',
+    trBtn:'Translate',trInContext:'Meaning in this sentence',trPlain:'Meaning',trWholeSentence:'Whole sentence',
     trSenseNote:(common,ctx)=>`Usually “${common}” — in this sentence: “${ctx}”.`,
     trLoading:'Translating in context…',
     trOffline:'Could not translate — this needs an internet connection. Check your connection and try again!',
@@ -1200,10 +1200,17 @@ function renderTrPop(){
     const r = s.result;
     const lemma = s.selection.toLowerCase();
     const already = DKVocab.hasEntry(vocab, lemma);
+    // Plain fallback (contextual === false, VI sentence with no
+    // overlapping sense) gets the plain label; the whole-sentence
+    // block is dropped when it would duplicate the phrase (whole
+    // sentence selected / fallback) or the original (VI sentence,
+    // already shown as Câu gốc below).
+    const showWhole = r.sentenceVi && r.sentenceVi !== r.phraseVi &&
+      r.sentenceVi !== r.sentence;
     pop.innerHTML = head + `
-      <p class="dict-contextual"><span>${L.trInContext}</span><strong>${esc(r.phraseVi)}</strong></p>
+      <p class="dict-contextual"><span>${r.contextual === false ? L.trPlain : L.trInContext}</span><strong>${esc(r.phraseVi)}</strong></p>
       ${r.senseNote ? `<p class="tr-sense-note">${esc(L.trSenseNote(r.senseNote.common, r.senseNote.contextual))}</p>` : ''}
-      <div class="dict-context"><span>${L.trWholeSentence}</span><p>${esc(r.sentenceVi)}</p></div>
+      ${showWhole ? `<div class="dict-context"><span>${L.trWholeSentence}</span><p>${esc(r.sentenceVi)}</p></div>` : ''}
       ${r.sentence && r.sentence !== s.selection
         ? `<div class="dict-context tr-original"><span>${L.trOriginal}</span><p>“${esc(r.sentence)}”</p></div>` : ''}
       <p class="dict-hint">${L.trOnlineNote}</p>
@@ -1251,13 +1258,13 @@ async function runTrLookup(){
 function openTrPop(capture){
   closeDictPop();
   hideSelTrBtn();
-  // Vietnamese containing sentence (reading in VI): translate
-  // the English selection on its own, keep the original
-  // sentence as the saved context.
-  const viContext = /[à-ỹÀ-Ỹ]/.test(capture.sentence || '');
+  // Always pass the containing sentence: translate.js detects a
+  // Vietnamese one and scores alone/alternative/dict senses
+  // against it (plain-labelled fallback when none overlaps),
+  // instead of showing the selection-alone sense as contextual.
   trPopState = { status: 'loading', result: null,
     selection: capture.selection,
-    sentence: viContext ? capture.selection : capture.sentence,
+    sentence: capture.sentence,
     contextSentence: capture.sentence,
     source: capture.source, x: capture.x, y: capture.y };
   runTrLookup();
