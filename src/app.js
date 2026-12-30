@@ -100,8 +100,16 @@ const I18N = {
     trOnlineNote:'Dịch online theo ngữ cảnh · cần mạng',
     trOriginal:'Câu gốc',vocabPhrase:'cụm từ',
     vocabFrom:'Từ bài',vocabSavedOn:'Đã lưu',vocabDelete:'Xóa',vocabOpenSource:'Mở bài gốc',
-    exportCozy:'Export cho CozyInk',
-    exportSub:'Tạo thẻ flashcard từ sổ từ vựng để dán vào phần tạo bộ thẻ thủ công của CozyInk.',
+    exportCozy:'Export từ vựng',
+    exportSub:'Tạo thẻ flashcard từ sổ từ vựng để đưa sang CozyInk, Quizlet hoặc Anki.',
+    exportDest:'Export sang',
+    exportDestHintCozy:'Dán vào phần tạo bộ thẻ thủ công của CozyInk (tối đa 100 thẻ/lần).',
+    exportDestHintQuizlet:'Trong Quizlet, tạo bộ thẻ mới → Import: dán nội dung đã sao chép, chọn Tab ngăn cách thuật ngữ/định nghĩa và New line ngăn cách các thẻ. Nếu tải file .txt thì mở file, sao chép toàn bộ rồi dán vào.',
+    exportDestHintAnki:'Tải file .txt rồi import vào Anki (cần Anki 2.1.54 trở lên để đọc các dòng tiêu đề). Import lại sẽ cập nhật thẻ cũ khớp theo mặt trước của thẻ.',
+    exportIncludeIpa:'Kèm phiên âm IPA sau từ',
+    exportIncludeContext:'Kèm câu chứa từ sau nghĩa',
+    exportSanitizedGeneric:n=>`${n} từ đã được làm sạch (bỏ tab/xuống dòng, thẻ HTML) để không vỡ cột khi import.`,
+    exportDestName:{cozyink:'CozyInk',quizlet:'Quizlet',anki:'Anki'},
     exportAll:n=>`Tất cả từ (${n})`,exportBySource:'Theo bài gốc',exportPick:'Chọn từng từ',
     exportNoSource:'Không có bài gốc',exportSelectAll:'Chọn tất cả',exportSelectNone:'Bỏ chọn hết',
     exportPreview:n=>`Xem trước · ${n} thẻ`,
@@ -110,7 +118,7 @@ const I18N = {
     exportSanitized:n=>`${n} từ đã được chỉnh dòng từ (bỏ dấu hai chấm, bỏ khoảng trắng quanh gạch nối) để CozyInk đọc đúng.`,
     exportOverCap:'CozyInk nhận tối đa 100 thẻ/lần — hãy chọn tối đa 100 từ.',
     exportCopy:'Sao chép',exportCopied:'Đã sao chép ✓',exportDownload:'Tải file .txt',
-    toastExportCopied:'Đã sao chép nội dung export — dán vào CozyInk nhé!',
+    toastExportCopied:name=>`Đã sao chép nội dung export — dán vào ${name} nhé!`,
     toastExportSaved:'Đã lưu file export.',exportSaveError:'Chưa lưu được file. Thử lại nhé!',
     imgCredit:(credit,licence,host)=>`Ảnh: ${credit} · ${licence} · ${host}`,
     creditsTitle:'Nguồn ảnh',creditsNote:n=>`${n} ảnh minh họa trong phần Đọc sâu, giấy phép tự do (Wikimedia Commons / Openverse). Bấm để xem tác giả và giấy phép của từng ảnh.`,
@@ -181,8 +189,16 @@ const I18N = {
     trOnlineNote:'Online contextual translation · internet needed',
     trOriginal:'Original sentence',vocabPhrase:'phrase',
     vocabFrom:'From',vocabSavedOn:'Saved',vocabDelete:'Delete',vocabOpenSource:'Open the source piece',
-    exportCozy:'Export for CozyInk',
-    exportSub:'Turn your vocabulary notebook into flashcards to paste into CozyInk’s manual card-set input.',
+    exportCozy:'Export vocabulary',
+    exportSub:'Turn your vocabulary notebook into flashcards for CozyInk, Quizlet or Anki.',
+    exportDest:'Export to',
+    exportDestHintCozy:'Paste into CozyInk’s manual card-set input (at most 100 cards at a time).',
+    exportDestHintQuizlet:'In Quizlet, create a set → Import: paste the copied text and choose Tab between term and definition, New line between cards. If you download the .txt, open it, copy everything, then paste.',
+    exportDestHintAnki:'Download the .txt and import it into Anki (Anki 2.1.54 or newer reads the header lines). Re-importing updates the existing note matched by its front field.',
+    exportIncludeIpa:'Include IPA after the word',
+    exportIncludeContext:'Include the context sentence after the meaning',
+    exportSanitizedGeneric:n=>`${n} word${n===1?'':'s'} cleaned (tabs/newlines and HTML tags removed) so import columns cannot break.`,
+    exportDestName:{cozyink:'CozyInk',quizlet:'Quizlet',anki:'Anki'},
     exportAll:n=>`All words (${n})`,exportBySource:'By source piece',exportPick:'Pick individual words',
     exportNoSource:'No source piece',exportSelectAll:'Select all',exportSelectNone:'Clear selection',
     exportPreview:n=>`Preview · ${n} card${n===1?'':'s'}`,
@@ -191,7 +207,7 @@ const I18N = {
     exportSanitized:n=>`${n} word line${n===1?'':'s'} adjusted (colons dropped, spaced dashes unspaced) so CozyInk reads them correctly.`,
     exportOverCap:'CozyInk accepts at most 100 cards at a time — please select at most 100 words.',
     exportCopy:'Copy',exportCopied:'Copied ✓',exportDownload:'Download .txt',
-    toastExportCopied:'Export copied — paste it into CozyInk!',
+    toastExportCopied:name=>`Export copied — paste it into ${name}!`,
     toastExportSaved:'Export file saved.',exportSaveError:'Could not save the file. Please try again!',
     imgCredit:(credit,licence,host)=>`Image: ${credit} · ${licence} · ${host}`,
     creditsTitle:'Image credits',creditsNote:n=>`${n} deep-read illustrations, freely licensed (Wikimedia Commons / Openverse). Open the list for each image's author and licence.`,
@@ -237,7 +253,7 @@ if (window.dkDev && (window.dkDev.lang === 'vi' || window.dkDev.lang === 'en')){
 // Dev screenshot seeds (0.3): deterministic vocabulary notebook /
 // dictionary popup on the ultramarine piece (id 9). Overwrites the
 // notebook so screenshots are reproducible; never packaged.
-if (window.dkDev && ['vocab','dict','export'].includes(window.dkDev.seed)){
+if (window.dkDev && ['vocab','dict','export','export06'].includes(window.dkDev.seed)){
   const src = KNOWLEDGE[9];
   const SEED_WORDS = {
     painters: { lemma: 'painter', word: 'painters', ipa: '/ˈpeɪn.tɜː/', pos: 'n', vi: 'Thợ sơn, hoạ sĩ', en: 'An artist who paints pictures.' },
@@ -260,7 +276,7 @@ if (window.dkDev && ['vocab','dict','export'].includes(window.dkDev.seed)){
     mk('pigment', 'In the Renaissance, ultramarine pigment made from Afghan lapis lazuli cost more than gold.', 2),
     mk('knowledge', 'One new piece of knowledge a day.', 4),
   ];
-  if (window.dkDev.seed === 'vocab' || window.dkDev.seed === 'export'){
+  if (window.dkDev.seed === 'vocab' || window.dkDev.seed === 'export' || window.dkDev.seed === 'export06'){
     vocab.unshift(mk('ultramarine',
       'In the Renaissance, ultramarine pigment made from Afghan lapis lazuli cost more than gold.', 0));
   }
@@ -406,7 +422,7 @@ function illustration(k){
 }
 
 /* ---- Update UI state (Profile section + nav badge) ---- */
-const APP_VERSION = '0.5.0'; // fallback when no bridge (browser/dev)
+const APP_VERSION = '0.6.0'; // fallback when no bridge (browser/dev)
 const displayVer = v => String(v || '').replace(/^(\d+\.\d+)\.\d+.*$/, '$1');
 let updateState = null;   // {currentVersion, packaged, lastCheck, installing}
 let updateProgress = null; // {stage, percent, message}
@@ -420,7 +436,7 @@ function devUpdateState(){
     platform: 'darwin', arch: 'arm64', installing: false };
   if (window.dkDev.update === 'available') return { ...base, lastCheck: {
     status: 'update-available', currentVersion: APP_VERSION,
-    latestVersion: '0.6.0', asset: { name: 'Daily Knowledge-0.6.0-arm64-mac.zip', size: 118000000 },
+    latestVersion: '0.7.0', asset: { name: 'Daily Knowledge-0.7.0-arm64-mac.zip', size: 118000000 },
     delta: { size: 2400000, manifestSize: 180000 } } };
   return { ...base, lastCheck: { status: 'up-to-date',
     currentVersion: APP_VERSION, latestVersion: APP_VERSION, asset: null, delta: null } };
@@ -778,7 +794,7 @@ function renderView(){
       });
     document.querySelectorAll('[data-vocab-open]').forEach(b =>
       b.onclick = () => openDeep(+b.dataset.vocabOpen, 'vocab'));
-    $('#vocabExportBtn').onclick = openExportModal;
+    $('#vocabExportBtn').onclick = () => openExportModal();
   } else {
     const info = streakInfo(), now = new Date();
     if (!calCursor) calCursor = { y: now.getFullYear(), m: now.getMonth() };
@@ -846,19 +862,25 @@ function renderView(){
     };
   }
 }
-/* ---- Export vocabulary for CozyInk flashcards (0.4) ----
-   Selection (all / by source piece / ticked words) + exact
-   preview of the CozyInk manual-input text (src/vocab.js
-   cozyInkExportText), then Copy or Download .txt. Export is
-   disabled for an empty selection and above CozyInk's 100-card
-   set cap — never a silent truncation or an empty file. */
-let exportState = null; // {mode, sourceKey, picked:Set<lemma>, copied}
-function openExportModal(){
+/* ---- Export vocabulary flashcards (0.4 CozyInk; 0.6 destinations) ----
+   Destination (CozyInk / Quizlet / Anki) + selection (all / by
+   source piece / ticked words) + exact preview of the export
+   text (src/vocab.js exportText), then Copy or Download .txt.
+   Quizlet/Anki get include-IPA / include-context toggles
+   (default on); CozyInk keeps its fixed block format and its
+   100-card set cap — Quizlet/Anki are unlimited. Export is
+   disabled for an empty selection (and, for CozyInk, above the
+   cap) — never a silent truncation or an empty file. */
+let exportState = null; // {mode, sourceKey, picked:Set<lemma>, copied, destination, includeIpa, includeContext}
+function openExportModal(destination){
   if (!vocab.length) return;
   const sources = DKVocab.exportSources(vocab);
   exportState = { mode: 'all',
     sourceKey: sources.length ? sources[0].key : 'none',
-    picked: new Set(vocab.map(e => e.lemma)), copied: false };
+    picked: new Set(vocab.map(e => e.lemma)), copied: false,
+    destination: DKVocab.EXPORT_DESTINATIONS.includes(destination)
+      ? destination : 'cozyink',
+    includeIpa: true, includeContext: true };
   renderExportModal();
   $('#exportOverlay').hidden = false;
 }
@@ -869,20 +891,27 @@ function closeExportModal(){
 }
 function exportSelection(){
   if (!exportState) return [];
+  let list;
   if (exportState.mode === 'source') {
-    return DKVocab.entriesForSource(vocab, exportState.sourceKey);
+    list = DKVocab.entriesForSource(vocab, exportState.sourceKey);
+  } else if (exportState.mode === 'pick') {
+    list = vocab.filter(e => exportState.picked.has(e.lemma));
+  } else {
+    list = vocab.slice();
   }
-  if (exportState.mode === 'pick') {
-    return vocab.filter(e => exportState.picked.has(e.lemma));
-  }
-  return vocab.slice();
+  // Notebook entries store sourceId, not the topic; enrich a
+  // copy with the source piece's topic for the Anki tag column.
+  return list.map(e => (e.topic || e.sourceId == null ||
+      !KNOWLEDGE[e.sourceId])
+    ? e : { ...e, topic: KNOWLEDGE[e.sourceId].topic });
 }
 function renderExportModal(){
   const modal = $('#exportModal'), L = t(), s = exportState;
   if (!modal || !s) return;
   const sources = DKVocab.exportSources(vocab);
-  const out = DKVocab.cozyInkExportText(exportSelection());
-  const canExport = DKVocab.canExportCozyInk(out.count);
+  const out = DKVocab.exportText(exportSelection(), s.destination,
+    { includeIpa: s.includeIpa, includeContext: s.includeContext });
+  const canExport = DKVocab.canExport(s.destination, out.count);
   const sourceLabel = g => {
     const title = g.title && (g.title[lang] || g.title.en || g.title.vi);
     return `${title || L.exportNoSource} (${g.count})`;
@@ -890,10 +919,25 @@ function renderExportModal(){
   const modeRadio = (mode, label) => `<label class="export-mode">
       <input type="radio" name="exportMode" value="${mode}" ${s.mode === mode ? 'checked' : ''}>
       <span>${label}</span></label>`;
+  const destRadio = dest => `<label class="export-mode">
+      <input type="radio" name="exportDest" value="${dest}" ${s.destination === dest ? 'checked' : ''}>
+      <span>${L.exportDestName[dest]}</span></label>`;
+  const destHint = { cozyink: L.exportDestHintCozy,
+    quizlet: L.exportDestHintQuizlet,
+    anki: L.exportDestHintAnki }[s.destination];
   modal.innerHTML = `
     <div class="dict-head"><strong>${L.exportCozy}</strong>
       <button class="icon-btn dict-close" id="exportCloseBtn" title="${L.dictClose}">${icon('x')}</button></div>
     <p class="dict-hint">${L.exportSub}</p>
+    <p class="export-dest-label">${L.exportDest}</p>
+    <div class="export-modes export-dests">
+      ${destRadio('cozyink')}${destRadio('quizlet')}${destRadio('anki')}
+    </div>
+    <p class="export-note">${destHint}</p>
+    ${s.destination !== 'cozyink' ? `<div class="export-options">
+        <label class="export-option"><input type="checkbox" id="exportIncludeIpa" ${s.includeIpa ? 'checked' : ''}><span>${L.exportIncludeIpa}</span></label>
+        <label class="export-option"><input type="checkbox" id="exportIncludeContext" ${s.includeContext ? 'checked' : ''}><span>${L.exportIncludeContext}</span></label>
+      </div>` : ''}
     <div class="export-modes">
       ${modeRadio('all', L.exportAll(vocab.length))}
       ${modeRadio('source', L.exportBySource)}
@@ -914,8 +958,10 @@ function renderExportModal(){
     ${out.count ? `<pre class="export-preview">${esc(out.text)}</pre>`
       : `<div class="export-empty">${L.exportEmpty}</div>`}
     ${out.skipped ? `<p class="export-note">${L.exportSkipped(out.skipped)}</p>` : ''}
-    ${out.sanitized ? `<p class="export-note">${L.exportSanitized(out.sanitized)}</p>` : ''}
-    ${out.count > DKVocab.COZYINK_CARD_CAP
+    ${out.sanitized ? `<p class="export-note">${s.destination === 'cozyink'
+      ? L.exportSanitized(out.sanitized)
+      : L.exportSanitizedGeneric(out.sanitized)}</p>` : ''}
+    ${s.destination === 'cozyink' && out.count > DKVocab.COZYINK_CARD_CAP
       ? `<p class="export-note export-overcap">${L.exportOverCap}</p>` : ''}
     <div class="dict-actions">
       <button class="btn ${s.copied ? 'btn-ghost dict-saved' : 'btn-primary'} dict-btn"
@@ -924,6 +970,15 @@ function renderExportModal(){
         ${canExport ? '' : 'disabled'}>${icon('download')}${L.exportDownload}</button>
     </div>`;
   $('#exportCloseBtn').onclick = closeExportModal;
+  modal.querySelectorAll('[name="exportDest"]').forEach(r =>
+    r.onchange = () => { s.destination = r.value; s.copied = false; renderExportModal(); });
+  const optIpa = $('#exportIncludeIpa'), optCtx = $('#exportIncludeContext');
+  if (optIpa) optIpa.onchange = () => {
+    s.includeIpa = optIpa.checked; s.copied = false; renderExportModal();
+  };
+  if (optCtx) optCtx.onchange = () => {
+    s.includeContext = optCtx.checked; s.copied = false; renderExportModal();
+  };
   modal.querySelectorAll('[name="exportMode"]').forEach(r =>
     r.onchange = () => { s.mode = r.value; s.copied = false; renderExportModal(); });
   const sourceSelect = $('#exportSourceSelect');
@@ -964,12 +1019,14 @@ async function copyExportText(text){
   }
   if (!exportState) return;
   exportState.copied = ok;
+  const destName = t().exportDestName[exportState.destination];
   renderExportModal();
-  if (ok) toast(t().toastExportCopied);
+  if (ok) toast(t().toastExportCopied(destName));
 }
 async function downloadExportText(text){
   if (!text || !exportState) return;
-  const filename = DKVocab.exportFileName();
+  const filename = DKVocab.exportFileName(new Date(),
+    exportState.destination);
   const bridge = window.dailyKnowledge && window.dailyKnowledge.exportVocab;
   if (bridge) {
     // Packaged app: native save dialog in main (preload bridge).
@@ -980,7 +1037,8 @@ async function downloadExportText(text){
     } catch (err) { toast(t().exportSaveError); }
     return;
   }
-  // Browser/dev fallback: blob download, UTF-8.
+  // Browser/dev fallback: blob download, UTF-8 (no BOM, so Anki
+  // header directives parse cleanly).
   const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url; a.download = filename;
@@ -1412,6 +1470,11 @@ initUpdater();
 render();
 if (window.dkDev && window.dkDev.seed === 'export'){
   view = 'vocab'; render(); openExportModal(); // screenshot: export modal over seeded notebook
+}
+if (window.dkDev && window.dkDev.seed === 'export06'){
+  // Screenshot (0.6): export modal with the CozyInk/Quizlet/Anki
+  // destination choice, Quizlet selected so its options show.
+  view = 'vocab'; render(); openExportModal('quizlet');
 }
 if (window.dkDev && window.dkDev.seed === 'dict'){
   // Screenshot: popup for "painters" (lemma painter) over the

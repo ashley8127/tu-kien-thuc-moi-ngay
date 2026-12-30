@@ -346,3 +346,192 @@ test('cap constant matches CozyInk FLASHCARD_CARD_CAP', () => {
   assert.equal(V.canExportCozyInk(100), true);
   assert.equal(V.canExportCozyInk(101), false);
 });
+
+/* ---- Quizlet / Anki export (0.6) ----
+   Formats verified against official docs 2026-12-30: Quizlet
+   help (paste import, term TAB definition, newline between
+   cards, no header/quoting/blank lines, no card limit) and
+   Anki docs importing/text-files (updated 2026-12-09; header
+   directives, tags column, UTF-8 no BOM). The parsers below
+   re-read the export the way each importer would. */
+function parseQuizlet(text) {
+  if (!text) return [];
+  return text.split('\n').map((line) => {
+    const parts = line.split('\t');
+    assert.equal(parts.length, 2, 'exactly term TAB definition: ' + line);
+    assert.ok(parts[0] && parts[1], 'no empty term/definition');
+    return { term: parts[0], definition: parts[1] };
+  });
+}
+function parseAnki(text) {
+  assert.ok(!text.startsWith('\uFEFF'), 'UTF-8 without BOM');
+  const lines = text.split('\n');
+  assert.equal(lines[lines.length - 1], '', 'trailing newline');
+  const headers = lines.filter((l) => l.startsWith('#'));
+  assert.deepEqual(headers, ['#separator:Tab', '#html:false',
+    '#columns:Front\tBack\tTags', '#tags column:3']);
+  return lines.filter((l) => l && !l.startsWith('#')).map((line) => {
+    const parts = line.split('\t');
+    assert.equal(parts.length, 3, 'front TAB back TAB tags: ' + line);
+    assert.ok(!/\s/.test(parts[2]), 'no spaces inside a tag');
+    return { front: parts[0], back: parts[1], tags: parts[2] };
+  });
+}
+
+test('quizlet: term TAB definition per line, no header/blank lines, round-trip', () => {
+  const out = V.quizletExportText(SAMPLE);
+  assert.equal(out.count, 5);
+  assert.equal(out.skipped, 0);
+  assert.ok(!out.text.startsWith('#'), 'no header row');
+  assert.ok(!out.text.includes('\n\n'), 'no blank lines');
+  assert.ok(!out.text.endsWith('\n'), 'paste-ready, no trailing newline');
+  assert.deepEqual(parseQuizlet(out.text), [
+    { term: 'painter /ˈpeɪn.tɜː/',
+      definition: 'Thợ sơn, hoạ sĩ — Painters reserved it for the most important details.' },
+    { term: 'precious',
+      definition: 'Quý giá: đắt hơn vàng — rất hiếm — Ultramarine was more precious than gold: a pigment — prized above all.' },
+    { term: 'take off /teɪk ɒf/',
+      definition: 'Cất cánh; cởi ra — The plane will take off at dawn — weather permitting: fingers crossed.' },
+    { term: 'well-known /ˌwelˈnəʊn/',
+      definition: 'Nổi tiếng, được nhiều người biết đến — A well-known painter — famous for blue: ultramarine blue.' },
+    { term: 'pigment /ˈpɪɡ.mənt/',
+      definition: 'Chất màu, chất nhuộm; sắc tố — Ultramarine pigment made from Afghan lapis lazuli cost more than gold.' },
+  ]);
+});
+
+test('anki: exact header directives, front/back/tags rows, round-trip', () => {
+  const entries = SAMPLE.map((e) => ({ ...e, topic: 'art' }));
+  const out = V.ankiExportText(entries);
+  assert.equal(out.count, 5);
+  assert.equal(out.skipped, 0);
+  assert.deepEqual(parseAnki(out.text), [
+    { front: 'painter /ˈpeɪn.tɜː/', tags: 'art',
+      back: 'Thợ sơn, hoạ sĩ — Painters reserved it for the most important details.' },
+    { front: 'precious', tags: 'art',
+      back: 'Quý giá: đắt hơn vàng — rất hiếm — Ultramarine was more precious than gold: a pigment — prized above all.' },
+    { front: 'take off /teɪk ɒf/', tags: 'art',
+      back: 'Cất cánh; cởi ra — The plane will take off at dawn — weather permitting: fingers crossed.' },
+    { front: 'well-known /ˌwelˈnəʊn/', tags: 'art',
+      back: 'Nổi tiếng, được nhiều người biết đến — A well-known painter — famous for blue: ultramarine blue.' },
+    { front: 'pigment /ˈpɪɡ.mənt/', tags: 'art',
+      back: 'Chất màu, chất nhuộm; sắc tố — Ultramarine pigment made from Afghan lapis lazuli cost more than gold.' },
+  ]);
+});
+
+test('anki tags: topic slugified with underscores, :: stripped, fallbacks', () => {
+  const tagOf = (entry) =>
+    parseAnki(V.ankiExportText([{ lemma: 'x', vi: 'Nghĩa', ...entry }]).text)[0].tags;
+  assert.equal(tagOf({ topic: 'science' }), 'science');
+  assert.equal(tagOf({ topic: 'Society & Culture' }), 'society_culture');
+  assert.equal(tagOf({ topic: 'daily::Body & Health' }), 'daily_body_health');
+  assert.equal(tagOf({ sourceTitle: { vi: 'Màu xanh', en: 'Ultramarine blue' } }),
+    'ultramarine_blue');
+  assert.equal(tagOf({}), 'daily_knowledge');
+  assert.equal(V.slugifyTag('  Cơ thể & Sức khoẻ '), 'co_the_suc_khoe');
+});
+
+test('quizlet/anki options: IPA and context toggles, defaults on', () => {
+  const one = [SAMPLE[0]];
+  const term = (opts) => parseQuizlet(V.quizletExportText(one, opts).text)[0];
+  assert.deepEqual(term(), { term: 'painter /ˈpeɪn.tɜː/',
+    definition: 'Thợ sơn, hoạ sĩ — Painters reserved it for the most important details.' });
+  assert.deepEqual(term({ includeIpa: false }), { term: 'painter',
+    definition: 'Thợ sơn, hoạ sĩ — Painters reserved it for the most important details.' });
+  assert.deepEqual(term({ includeContext: false }),
+    { term: 'painter /ˈpeɪn.tɜː/', definition: 'Thợ sơn, hoạ sĩ' });
+  assert.deepEqual(term({ includeIpa: false, includeContext: false }),
+    { term: 'painter', definition: 'Thợ sơn, hoạ sĩ' });
+  // Same toggles apply to Anki front/back.
+  const anki = parseAnki(V.ankiExportText(one,
+    { includeIpa: false, includeContext: false }).text)[0];
+  assert.equal(anki.front, 'painter');
+  assert.equal(anki.back, 'Thợ sơn, hoạ sĩ');
+  // Bare IPA is slash-wrapped; bracketed IPA kept.
+  assert.equal(parseQuizlet(V.quizletExportText(
+    [{ lemma: 'cat', ipa: 'kæt', vi: 'Con mèo', context: '' }]).text)[0].term,
+    'cat /kæt/');
+  assert.equal(parseQuizlet(V.quizletExportText(
+    [{ lemma: 'cat', ipa: '[kæt]', vi: 'Con mèo', context: '' }]).text)[0].term,
+    'cat [kæt]');
+});
+
+test('quizlet/anki sanitisation: tabs/newlines/CR, HTML, entities, leading #', () => {
+  const entries = [
+    { lemma: '#hashtag\tword', ipa: '/hæʃ\ttæɡ/', topic: 'language',
+      vi: '<b>Thẻ</b> &amp; nhãn\r\nthứ hai',
+      context: 'Use <i>this</i> &lt;tag&gt;\tcarefully.\nReally.' },
+    { lemma: 'quote', ipa: '', vi: '&quot;Trích dẫn&quot; &#8212; hay',
+      context: 'It&#39;s&nbsp;fine.' },
+  ];
+  for (const out of [V.quizletExportText(entries), V.ankiExportText(entries)]) {
+    assert.equal(out.count, 2);
+    assert.equal(out.sanitized, 2);
+    assert.ok(!out.text.includes('<b>') && !out.text.includes('&amp;'));
+    // No field-internal tab/newline: quizlet 2 cols, anki 3 cols
+    // are asserted by the round-trip parsers.
+  }
+  assert.deepEqual(parseQuizlet(V.quizletExportText(entries).text), [
+    { term: 'hashtag word /hæʃ tæɡ/',
+      definition: 'Thẻ & nhãn thứ hai — Use this <tag> carefully. Really.' },
+    { term: 'quote', definition: '"Trích dẫn" — hay — It\'s fine.' },
+  ]);
+  const anki = parseAnki(V.ankiExportText(entries).text);
+  assert.ok(!anki[0].front.startsWith('#'),
+    'leading # stripped so Anki does not read the row as a directive');
+  assert.equal(anki[0].tags, 'language');
+  assert.equal(V.sanitiseExportField('a\tb\r\nc  d'), 'a b c d');
+  assert.equal(V.sanitiseExportField(null), '');
+});
+
+test('quizlet/anki skip + count entries with no Vietnamese meaning', () => {
+  const entries = [
+    { lemma: 'gold', ipa: '/ɡəʊld/', vi: 'Vàng', context: '' },
+    { lemma: 'lapis', ipa: '', vi: '', en: 'A blue stone.', context: 'Lapis.' },
+    { lemma: 'blank', ipa: '', vi: ' \t\n ', context: 'Blank.' },
+    { lemma: '', ipa: '', vi: 'Không có từ', context: 'No word.' },
+    null,
+  ];
+  for (const fn of [V.quizletExportText, V.ankiExportText]) {
+    const out = fn(entries);
+    assert.equal(out.count, 1);
+    assert.equal(out.skipped, 4);
+  }
+  // Empty selection: no text at all (Anki never headers alone).
+  for (const input of [[], null, undefined, [{ lemma: 'x' }]]) {
+    assert.equal(V.quizletExportText(input).text, '');
+    assert.equal(V.ankiExportText(input).text, '');
+    assert.equal(V.ankiExportText(input).count, 0);
+  }
+});
+
+test('>100 cards: blocked for CozyInk, unlimited for Quizlet/Anki', () => {
+  const many = Array.from({ length: 250 }, (_, i) => ({
+    lemma: 'word' + i, ipa: '', vi: 'Nghĩa ' + i,
+    context: 'Sentence ' + i + '.', topic: 'science',
+  }));
+  assert.equal(V.canExport('cozyink', 250), false);
+  assert.equal(V.canExport('quizlet', 250), true);
+  assert.equal(V.canExport('anki', 250), true);
+  assert.equal(V.canExport('quizlet', 0), false);
+  assert.equal(V.canExport('anki', 0), false);
+  assert.equal(parseQuizlet(V.quizletExportText(many).text).length, 250);
+  assert.equal(parseAnki(V.ankiExportText(many).text).length, 250);
+});
+
+test('exportText dispatcher + destination filenames', () => {
+  assert.equal(V.exportText(SAMPLE, 'quizlet').destination, 'quizlet');
+  assert.equal(V.exportText(SAMPLE, 'anki').count, 5);
+  assert.equal(V.exportText(SAMPLE, 'cozyink').text,
+    V.cozyInkExportText(SAMPLE).text);
+  assert.equal(V.exportText(SAMPLE, 'bogus').destination, 'cozyink');
+  const d = new Date(2026, 11, 30);
+  assert.equal(V.exportFileName(d, 'cozyink'),
+    'daily-knowledge-vocab-cozyink-20261230.txt');
+  assert.equal(V.exportFileName(d, 'quizlet'),
+    'daily-knowledge-vocab-quizlet-20261230.txt');
+  assert.equal(V.exportFileName(d, 'anki'),
+    'daily-knowledge-vocab-anki-20261230.txt');
+  assert.equal(V.exportFileName('quizlet'),
+    V.exportFileName(new Date(), 'quizlet'));
+  assert.deepEqual(V.EXPORT_DESTINATIONS, ['cozyink', 'quizlet', 'anki']);
+});
