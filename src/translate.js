@@ -203,7 +203,15 @@
   // candidates: [{text, kind}] kind in marked|alone|dict|alt.
   // Rejects empty / still-English (== selection) candidates,
   // scores by overlap with sentenceVi + kind bonus, returns the
-  // best {text, kind, score} or null.
+  // best {text, kind, score} or null. A non-marked candidate
+  // MUST overlap sentenceVi (> 0) to win: with zero overlap the
+  // kind bonus alone would crown an arbitrary sense (retained
+  // term "ultramarine" -> dict "Bên kia biển, hải ngoại" when
+  // the sentence translation kept the term / used other words).
+  // Null then lets the caller fall back to sentenceVi itself.
+  // The marked candidate is exempt: it was translated inside
+  // the sentence, so it is contextual even if the clean
+  // sentence translation phrased it differently.
   const KIND_BONUS = { marked: 0.35, dict: 0.1, alt: 0.05, alone: 0 };
   function chooseContextual(candidates, sentenceVi, selection) {
     let best = null;
@@ -212,8 +220,9 @@
       if (!text) continue;
       if (sameText(text, selection)) continue; // untranslated
       if (!/[à-ỹÀ-Ỹa-zA-Z]/.test(text)) continue;
-      const score = overlapScore(text, sentenceVi) +
-        (KIND_BONUS[c.kind] || 0);
+      const overlap = overlapScore(text, sentenceVi);
+      if (c.kind !== 'marked' && overlap <= 0) continue;
+      const score = overlap + (KIND_BONUS[c.kind] || 0);
       if (!best || score > best.score) best = { text, kind: c.kind, score };
     }
     return best;
@@ -418,12 +427,21 @@
       }
     }
     const wholeSentence = sameText(selection, sentence);
-    const marked = wholeSentence ? null : markSentence(sentence, selection);
+    // Vietnamese containing sentence (reading in VI, English term
+    // embedded): the sentence is already the Vietnamese ground
+    // truth, so alone/alternative/dict candidates are scored
+    // against IT instead of translating the selection alone and
+    // mislabelling that plain sense "in this sentence"
+    // (ultramarine -> "siêu biển"). No sentence/marked fetch.
+    const viSentence = !wholeSentence && /[à-ỹÀ-Ỹ]/.test(sentence);
+    const marked = (wholeSentence || viSentence)
+      ? null : markSentence(sentence, selection);
 
     // Sentence + marked sentence + selection alone, in parallel.
-    // The sentence translation is the one that must succeed.
+    // The sentence translation is the one that must succeed
+    // (in VI mode there is none; alone/dict decide below).
     const jobs = [
-      translateText(sentence, opts),
+      viSentence ? Promise.resolve(null) : translateText(sentence, opts),
       marked ? translateText(marked, opts).catch(() => null)
         : Promise.resolve(null),
       wholeSentence ? Promise.resolve(null)
@@ -435,7 +453,7 @@
     } catch (err) {
       const e = new Error('offline'); e.code = 'offline'; throw e;
     }
-    const sentenceVi = unmark(sentenceRes.text);
+    const sentenceVi = viSentence ? sentence : unmark(sentenceRes.text);
 
     // Marker lost / left untranslated (retained term) -> the
     // alone + dictionary candidates below decide instead.
@@ -470,32 +488,55 @@
       }
     }
 
+    // "Common" meaning = alone translation, else first
+    // dictionary sense.
+    const commonVi = clean((aloneRes && aloneRes.text) ||
+      dictSensesFlat[0] || '');
+
     let phraseVi;
+    // contextual=false only for the VI-mode plain fallback, so
+    // the UI labels it plainly instead of "in this sentence".
+    let contextual = true;
     if (wholeSentence) {
       phraseVi = sentenceVi;
     } else {
       const best = chooseContextual(candidates, sentenceVi, selection);
-      // Last resort: the sentence translation itself is always
-      // contextual, so the card is never empty/wrong-sensed.
-      phraseVi = best ? best.text : sentenceVi;
+      if (best) {
+        phraseVi = best.text;
+      } else if (viSentence) {
+        // No candidate overlaps the VI sentence: show the plain
+        // alone/dict meaning, honestly labelled (contextual
+        // false), never the whole VI sentence as the phrase.
+        if (!commonVi) {
+          const e = new Error('offline'); e.code = 'offline'; throw e;
+        }
+        phraseVi = commonVi;
+        contextual = false;
+      } else {
+        // Last resort: the sentence translation itself is always
+        // contextual, so the card is never empty/wrong-sensed.
+        phraseVi = sentenceVi;
+      }
     }
 
-    // "Common" meaning = alone translation, else first
-    // dictionary sense. Sense note only when it genuinely
-    // differs from the contextual choice.
-    const commonVi = clean((aloneRes && aloneRes.text) ||
-      dictSensesFlat[0] || '');
+    // Sense note only when the common meaning genuinely differs
+    // from a contextual choice (not for the plain fallback, and
+    // not when phraseVi IS the whole sentence translation).
     let senseNote = null;
-    if (!wholeSentence && commonVi && !sameText(commonVi, phraseVi) &&
+    if (!wholeSentence && contextual && commonVi &&
+        !sameText(commonVi, phraseVi) &&
+        !sameText(phraseVi, sentenceVi) &&
         overlapScore(commonVi, phraseVi) < 0.5) {
       senseNote = { common: commonVi, contextual: phraseVi };
     }
 
     const result = {
       selection, sentence, phraseVi, sentenceVi,
-      commonVi, senseNote,
+      commonVi, senseNote, contextual,
       alternatives: [...new Set(alternatives)].slice(0, 6),
-      source: sentenceRes.source, cached: false,
+      source: sentenceRes ? sentenceRes.source
+        : (aloneRes ? aloneRes.source : 'dictionary'),
+      cached: false,
     };
     if (opts.cacheSet) {
       try { opts.cacheSet(key, { ...result, cached: false, ts: Date.now() }); }

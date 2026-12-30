@@ -385,15 +385,20 @@
 
   // Add an entry, deduped by lemma. A duplicate never creates a
   // second row: the existing row keeps its original savedAt and
-  // takes the newest context/source (so re-saving from a better
-  // sentence refreshes it). Returns {list, added, entry} with a
-  // NEW list; the input is not mutated.
+  // takes the newest meaning/context/source, so re-saving a
+  // phrase from a better sentence refreshes vi/sentenceVi/kind
+  // instead of leaving the stale first meaning. en/ipa/pos only
+  // overwrite when non-empty (a phrase re-save must not wipe a
+  // dictionary entry's IPA/definition, and vice versa).
+  // Returns {list, added, entry} with a NEW list; the input is
+  // not mutated.
   function addEntry(list, entry) {
     const current = Array.isArray(list) ? list : [];
     const existing = current.find(e => e && e.lemma === entry.lemma);
     if (existing) {
       const updated = { ...existing };
-      for (const k of ['word', 'context', 'sourceId', 'sourceTitle']) {
+      for (const k of ['word', 'vi', 'sentenceVi', 'kind', 'context',
+        'sourceId', 'sourceTitle', 'en', 'ipa', 'pos']) {
         if (entry[k] != null && entry[k] !== '') updated[k] = entry[k];
       }
       return {
