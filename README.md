@@ -2,10 +2,10 @@
 
 ## ⬇️ Tải app / Download
 
-- **Mac Apple Silicon (M1/M2/M3/M4):** [Daily Knowledge 0.4 for Mac arm64](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.4.0/Daily.Knowledge-0.4.0-arm64-mac.zip)
-- **Mac Intel:** [Daily Knowledge 0.4 for Mac Intel](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.4.0/Daily.Knowledge-0.4.0-mac.zip)
-- **Windows (cài đặt / installer):** [DailyKnowledge-0.4.0-win-x64.exe](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.4.0/DailyKnowledge-0.4.0-win-x64.exe)
-- **Windows (zip, không cần cài / portable):** [Daily Knowledge 0.4 for Windows](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.4.0/Daily.Knowledge-0.4.0-win.zip)
+- **Mac Apple Silicon (M1/M2/M3/M4):** [Daily Knowledge 0.5 for Mac arm64](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.5.0/Daily.Knowledge-0.5.0-arm64-mac.zip)
+- **Mac Intel:** [Daily Knowledge 0.5 for Mac Intel](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.5.0/Daily.Knowledge-0.5.0-mac.zip)
+- **Windows (cài đặt / installer):** [DailyKnowledge-0.5.0-win-x64.exe](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.5.0/DailyKnowledge-0.5.0-win-x64.exe)
+- **Windows (zip, không cần cài / portable):** [Daily Knowledge 0.5 for Windows](https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases/download/v0.5.0/Daily.Knowledge-0.5.0-win.zip)
 - Tất cả bản phát hành / All releases: https://github.com/ashley8127/tu-kien-thuc-moi-ngay/releases
 
 > Mac: giải nén rồi kéo **Daily Knowledge.app** vào Applications. Lần đầu mở, nếu macOS chặn, bấm chuột phải vào app → **Open** → **Open**.
